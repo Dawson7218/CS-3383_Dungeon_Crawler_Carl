@@ -89,10 +89,28 @@ public class RoomTrackingTests
     }
 
     [Test]
+    public void BossLookupCoversAllFourCellsAndExcludesItsOuterEdges()
+    {
+        Room boss = new BossRoom();
+        boss.SetRoomType(RoomType.BossRoom);
+        boss.SetPosition(new Vector2Int(-3, 2));
+        visualizer.BuildDungeon(new List<Room> { boss });
+        foreach (Vector2Int cell in boss.GetOccupiedCells())
+            Assert.That(visualizer.GetRoomAtWorldPosition(new Vector2(cell.x * 20, cell.y * 12)), Is.SameAs(boss));
+        Assert.That(visualizer.GetRoomObject(boss).transform.position, Is.EqualTo(new Vector3(-50, 30, 0)));
+        Assert.That(visualizer.GetRoomAtWorldPosition(new Vector2(-70, 18)), Is.SameAs(boss));
+        Assert.That(visualizer.GetRoomAtWorldPosition(new Vector2(-30, 30)), Is.Null);
+        Assert.That(visualizer.GetRoomAtWorldPosition(new Vector2(-50, 42)), Is.Null);
+        Assert.That(visualizer.GetRoomAtWorldPosition(new Vector2(-70.01f, 30)), Is.Null);
+    }
+
+    [Test]
     public void SelectingTheSameRoomDoesNotRepeatTheEvent()
     {
         Room start = generator.GetCurrentRoom();
-        Room next = start.GetNeighbor(Direction.East);
+        Room next = null;
+        foreach (Direction direction in System.Enum.GetValues(typeof(Direction)))
+            if (start.HasNeighbor(direction)) { next = start.GetNeighbor(direction); break; }
         int changes = 0;
         generator.OnRoomChanged += room => changes++;
 

@@ -53,8 +53,8 @@ public class DungeonRoomVisualizer : MonoBehaviour
             Vector2Int position = room.GetPosition();
 
             Vector3 worldPosition = new Vector3(
-                position.x * roomWidth,
-                position.y * roomHeight,
+                (position.x + (room.GridSize.x - 1) * 0.5f) * roomWidth,
+                (position.y + (room.GridSize.y - 1) * 0.5f) * roomHeight,
                 0f
             );
 
@@ -76,9 +76,17 @@ public class DungeonRoomVisualizer : MonoBehaviour
 
             RoomView roomView = roomObject.GetComponent<RoomView>();
             if (roomView != null)
+            {
+                roomView.ConfigureFootprint(room, new Vector2(roomWidth, roomHeight));
                 roomView.ConfigureDoorways(room);
+                roomView.ApplyLayout(room);
+            }
             else
                 Debug.LogWarning("Room prefab needs a RoomView to configure doorways.", roomObject);
+
+            CombatRoomEncounter encounter = roomObject.GetComponent<CombatRoomEncounter>();
+            if (encounter != null)
+                encounter.ConfigureLayout(room);
 
             OnRoomCreated?.Invoke(room, roomObject);
         }
@@ -129,15 +137,14 @@ public class DungeonRoomVisualizer : MonoBehaviour
 
     public Room GetRoomAtWorldPosition(Vector2 worldPosition)
     {
-        float halfWidth = roomWidth * 0.5f;
-        float halfHeight = roomHeight * 0.5f;
-
         foreach (var entry in roomObjects)
         {
             if (entry.Value == null)
                 continue;
 
             Vector3 center = entry.Value.transform.position;
+            float halfWidth = roomWidth * entry.Key.GridSize.x * 0.5f;
+            float halfHeight = roomHeight * entry.Key.GridSize.y * 0.5f;
 
             // Include the lower edges and exclude the upper edges so a shared
             // doorway belongs to exactly one room, including at negative coordinates.
