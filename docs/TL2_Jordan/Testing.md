@@ -119,3 +119,57 @@ Verified in Unity 6000.5.9f1: **50 Play Mode tests and 47 Edit Mode tests passed
 - Edit Mode results: [RoomReward-EditModeRegression.xml](RoomReward-EditModeRegression.xml).
 
 For a later gameplay check, clear a combat room and look for `Combat room reward rolled: ...` once in the Console. An item appears at the room center only if the combat loot table's drop roll succeeds. Leaving and returning must not produce another roll. These automated tests do not replace a visual/gameplay check with the live scene and prefabs.
+## Polymorphic room layouts (November 29, 2026)
+
+`Room` is now an abstract class. Its `virtual GenerateLayout()` clears shared layout data; each concrete room calls `base.GenerateLayout()` and overrides it with different behavior. DungeonGenerator invokes this method through `Room` references after connecting the rooms, demonstrating runtime polymorphism.
+
+- CombatRoom supplies the nine arena positions used by enemy spawning.
+- TreasureRoom supplies the safe randomized loot area (8 units horizontally and 4 vertically from the center).
+- CorridorRoom supplies cyan floor guide lights toward connected exits.
+- BossRoom supplies four red arena marker lights.
+
+DungeonRoomVisualizer applies the generated markers and passes spawn positions to CombatRoomEncounter. GameSceneController reads treasure layout bounds when requesting loot. The marker lights have no colliders.
+
+Added nine Edit Mode layout tests and two Play Mode integration tests. The game assembly and both test assemblies compile successfully. Unity could not start the background test run while the project was open, so these new tests have not yet been executed. The earlier 97-test results above precede this layout change. Run both Jordan test assemblies in Unity's Test Runner, then check the new lights and room spawning in play mode.
+
+## Combat doorway locks (November 29, 2026)
+
+CombatRoomEncounter now closes its RoomView door blockers once enemies exist and the player's entire collider footprint has cleared the doorway. When the last enemy dies or is removed, it restores the logical room's connected exits before raising OnRoomCleared; walls without connections remain closed. Cleared revisits cannot relock or respawn the encounter. Missing/invalid enemies and zero successful spawns leave doors open. Disabling an encounter releases its temporary locks.
+
+Because the existing player moves its Transform directly, GameSceneController also keeps the player inside a locked room after walking/dashing and before updating the logical current room. No scene or teammate files were changed.
+
+Added five regression tests covering delayed closure including player collider size, partial/final enemy removal, revisits, empty encounters, large movement steps, disable cleanup, and restoration of connected exits versus permanent walls. All three assemblies compile successfully; Unity still holds the project lock, so these tests have not been executed. In play mode: enter a combat room, confirm the entrance closes after entry, try walking/dashing through each exit, defeat all enemies, and confirm connected doors reopen and stay open on return.
+
+## Four-cell boss arena (November 29, 2026)
+
+BossRoom now overrides Room.GridSize with (2, 2). Room positions identify the lower-left occupied cell; GetOccupiedCells exposes the full footprint. DungeonGenerator reserves all four boss cells and their perimeter before expanding the rest of the dungeon. One approach cell is allowed through the perimeter. A seeded, rotated L-shaped route randomizes direction, bend, and distance while guaranteeing the minimum shortest-path distance (normally four transitions). Tiny debug dungeons retain the existing clamp to their available room count. The requested count still counts logical rooms, so a 20-room run occupies 23 cells.
+
+Connections inspect every occupied cell and record the exact doorway cell. DungeonRoomVisualizer centers the boss between its four cells and recognizes its whole 40-by-24 world area. RoomView expands the floor, decorations, and perimeter walls without scaling the room root or widening doorways. Its one entrance is offset to meet the normal-sized approach room. Boss layout warning lights now cover the larger arena. The prefab and shared game scene do not need edits; resizing occurs when the dungeon is built.
+
+Added 11 Unity test cases: multi-seed footprint/reachability/distance checks, placement diversity, eight real-prefab doorway alignment cases, and four-cell position lookup. Updated previous tests that assumed an eastern route or one-cell boss adjacency. Game and both test assemblies compile successfully. Unity remains open, so the Unity tests have not been executed.
+
+Separately executed the actual generator and room classes in a standalone C# harness with minimal substitutes for Unity's vector, attribute, and logging types: **7,200 map cases passed, each generated twice**, across 300 seeds, eight room counts (1 through 80), and minimum distances 4, 8, and 100. Checks covered footprint overlap, requested room count, reachability, reciprocal/aligned connections, minimum shortest path, single boss entrance, deterministic seeds, and direction/distance diversity. This validates generation logic; it does not validate Unity physics or rendering.
+
+Gameplay check: generate several runs, locate the boss arena, walk through its entrance from either direction, explore all four quadrants, and check the enlarged walls and decorations. The approach may now come from any of the four directions.
+
+## Generated boss encounter integration fix
+
+The shared scene still had its original BossRoomTrigger at x = 70.5 and its inactive FinalBoss at the old fixed arena. Randomizing the generated boss position left that trigger behind. GameSceneController also only dispatched combat-room entry. The four-cell lookup itself was already updated.
+
+GameSceneController now discovers the configured scene boss (including inactive objects), keeps it hidden as a reusable template, and disables the old fixed trigger and its collider at runtime. Each generated boss room gets Jordan's BossRoomEncounter adapter. Entry queues a start until the player fully clears the offset doorway; the adapter clones the configured boss at the arena center, supplies its target, starts its existing phase system, and locks doors only after successful activation. OnBossDefeated restores connected exits. Revisits cannot restart; failed activation or unexpected boss removal leaves/releases the doors. Dungeon rebuilds remove the cloned encounter while preserving its template. No shared scene or teammate source/prefab files were edited.
+
+Added six Play Mode regression cases using the real boss and room prefabs: controller entry dispatch/legacy trigger suppression, centered one-time activation, delayed closure, complete phase/minion-wave defeat and reopening, missing template, and unexpected removal. Main game and both test assemblies compile. Unity is still open, so these tests have not been executed. Gameplay verification is still needed.
+
+## Quiet boss approach corridor
+
+The generator now reserves the room immediately before the boss as a CorridorRoom before rolling other room types. It has no combat encounter or treasure drops. CorridorRoom.GenerateLayout identifies the connected boss direction, preserving the virtual/override layout flow. RoomView gives this corridor red navigation lights, red guide lights and chevrons toward the actual boss exit, and an amber/dark striped threshold. Other logical exit guides stay cyan. The warnings are sprites only and add no collision or HUD elements. Shared scene and prefab files remain untouched.
+
+Added five Edit Mode cases: a 100-map check that guaranteed combat/treasure settings cannot replace the approach, plus all four warning directions and nonblocking visuals. Updated guaranteed-room-type counts to account for the reserved corridor. All three assemblies compile. Re-ran the standalone generator harness: 7,200 map cases passed (each generated twice), now also checking quiet approach type, empty enemy spawn points, and correct boss-facing direction. Unity visual/test execution remains pending while the editor holds the project open.
+
+Gameplay check: find the corridor with red chevrons and a striped threshold, confirm it contains no enemies, follow the markings into the boss arena, and confirm the boss and door locks still work. Minimap/HUD work is deferred for team coordination.
+
+## Synchronize combat spawning with door closure
+
+CombatRoomEncounter now queues boundary entry until RoomView.CanCloseDoorsAround confirms the whole player footprint is inside. Enemies spawn and the doors lock in the same call. Waiting at the threshold or backing out leaves the room unspawned and open; returning fully inside starts the encounter once. Disabling the encounter cancels a pending entry. Encounters without a RoomView retain their standalone behavior.
+
+Extended the entry/collider tests to assert no enemies exist before safe entry, and added a retreat/reentry regression. All three assemblies compile; these Unity tests have not been executed while the editor is open. Gameplay check: pause in the doorway, retreat, then enter fully; enemies and closed doors should appear together only on the full entry.

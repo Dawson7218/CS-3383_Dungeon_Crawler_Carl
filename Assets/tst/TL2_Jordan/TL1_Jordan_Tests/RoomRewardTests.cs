@@ -9,6 +9,25 @@ using Random = UnityEngine.Random;
 
 public class RoomRewardTests
 {
+    [UnityTest]
+    public IEnumerator TreasureLootUsesItsGeneratedLayoutBounds()
+    {
+        SetField(controller, "lootSpawnHalfExtents", new Vector2(1000f, 1000f));
+        SetField(controller, "secondItemChance", 1f);
+        Room layout = new TreasureRoom();
+        layout.GenerateLayout();
+        InvokeController("HandleRoomCreated", layout, encounter.gameObject);
+        yield return null;
+        InWorldItem[] drops = encounter.GetComponentsInChildren<InWorldItem>();
+        Assert.That(drops.Length, Is.EqualTo(2));
+        foreach (InWorldItem drop in drops)
+        {
+            Vector3 offset = drop.transform.position - encounter.transform.position;
+            Assert.That(Mathf.Abs(offset.x), Is.LessThanOrEqualTo(layout.LootSpawnHalfExtents.x));
+            Assert.That(Mathf.Abs(offset.y), Is.LessThanOrEqualTo(layout.LootSpawnHalfExtents.y));
+        }
+    }
+
     private GameObject root;
     private GameObject enemyPrefab;
     private Transform player;
@@ -99,7 +118,7 @@ public class RoomRewardTests
 
     private void Register(GameObject roomObject, RoomType type)
     {
-        var room = new Room();
+        var room = new CorridorRoom();
         room.SetRoomType(type);
         InvokeController("HandleRoomCreated", room, roomObject);
     }

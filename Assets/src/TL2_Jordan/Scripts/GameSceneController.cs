@@ -12,6 +12,7 @@ public class GameSceneController : MonoBehaviour
     [SerializeField] private PlayerController playerController;
     [SerializeField] private EconomyManager economyManager;
     [SerializeField] private LootSystem lootSystem;
+    [SerializeField] private BossController bossTemplate;
 
     [Header("Dungeon Settings")]
     [SerializeField, Min(2)] private int roomCount = 20;
@@ -35,6 +36,28 @@ public class GameSceneController : MonoBehaviour
 
     private void Awake()
     {
+        // The scene's old boss/trigger were placed for the fixed eastern arena.
+        // Preserve the configured boss as a template; generated arenas own clones.
+        if (bossTemplate == null)
+        {
+            foreach (BossController candidate in FindObjectsByType<BossController>(FindObjectsInactive.Include))
+                if (candidate.gameObject.scene == gameObject.scene)
+                {
+                    bossTemplate = candidate;
+                    break;
+                }
+        }
+        if (bossTemplate != null && bossTemplate.gameObject.scene == gameObject.scene)
+            bossTemplate.gameObject.SetActive(false);
+        foreach (BossRoomTrigger trigger in FindObjectsByType<BossRoomTrigger>(FindObjectsInactive.Include))
+        {
+            if (trigger.gameObject.scene != gameObject.scene)
+                continue;
+            trigger.enabled = false;
+            BoxCollider2D entryArea = trigger.GetComponent<BoxCollider2D>();
+            if (entryArea != null)
+                entryArea.enabled = false;
+        }
         // Room encounters replace the prototype startup encounter in this scene.
         // Disable before Start runs, without changing the teammate's script or scene.
         foreach (EncounterSpawner spawner in FindObjectsByType<EncounterSpawner>(FindObjectsInactive.Include))
@@ -161,6 +184,16 @@ public class GameSceneController : MonoBehaviour
             return;
 
         // Run after the player's Update movement, including dash movement.
+        GameObject activeRoomObject = roomVisualizer.GetRoomObject(currentRoom);
+        if (activeRoomObject != null)
+        {
+            RoomView view = activeRoomObject.GetComponent<RoomView>();
+            if (view != null && view.IsCombatLocked)
+            {
+                Physics2D.SyncTransforms();
+                view.KeepPlayerInside(playerController.transform);
+            }
+        }
         Room playerRoom = roomVisualizer.GetRoomAtWorldPosition(
             playerController.GetPosition()
         );
@@ -177,12 +210,22 @@ public class GameSceneController : MonoBehaviour
         RefreshItem();
 
         // Cinemachine follows the player; logical room changes do not move the camera.
-        if (room == null || room.getRoomType() != RoomType.CombatRoom ||
+        if (room == null ||
             roomVisualizer == null || playerController == null)
             return;
 
         GameObject roomObject = roomVisualizer.GetRoomObject(room);
         if (roomObject == null)
+            return;
+
+        if (room.getRoomType() == RoomType.BossRoom)
+        {
+            BossRoomEncounter bossEncounter = roomObject.GetComponent<BossRoomEncounter>();
+            if (bossEncounter != null)
+                bossEncounter.TryStart(playerController.transform);
+            return;
+        }
+        if (room.getRoomType() != RoomType.CombatRoom)
             return;
 
         CombatRoomEncounter encounter = roomObject.GetComponent<CombatRoomEncounter>();
@@ -219,6 +262,14 @@ public class GameSceneController : MonoBehaviour
 
     private void HandleRoomCreated(Room room, GameObject roomObject)
     {
+        if (room.getRoomType() == RoomType.BossRoom)
+        {
+            BossRoomEncounter encounter = roomObject.GetComponent<BossRoomEncounter>();
+            if (encounter == null)
+                encounter = roomObject.AddComponent<BossRoomEncounter>();
+            encounter.Configure(bossTemplate);
+            return;
+        }
         if (room.getRoomType() == RoomType.CombatRoom)
         {
             CombatRoomEncounter encounter = roomObject.GetComponent<CombatRoomEncounter>();
@@ -232,7 +283,7 @@ public class GameSceneController : MonoBehaviour
             return;
 
         int itemCount = Random.value < secondItemChance ? 2 : 1;
-        GenerateRoomLoot(room.getRoomType(), roomObject, itemCount, true);
+        GenerateRoomLoot(room.getRoomType(), roomObject, itemCount, true, room.LootSpawnHalfExtents);
     }
 
     private void HandleCombatRoomCleared(CombatRoomEncounter encounter)
@@ -257,7 +308,7 @@ public class GameSceneController : MonoBehaviour
     }
 
     private void GenerateRoomLoot(RoomType roomType, GameObject roomObject,
-        int itemCount, bool randomizePosition)
+        int itemCount, bool randomizePosition, Vector2? layoutBounds = null)
     {
         if (lootSystem == null)
         {
@@ -279,9 +330,10 @@ public class GameSceneController : MonoBehaviour
             Vector3 position = roomObject.transform.position;
             if (randomizePosition)
             {
+                Vector2 bounds = layoutBounds ?? lootSpawnHalfExtents;
                 position += new Vector3(
-                    Random.Range(-Mathf.Abs(lootSpawnHalfExtents.x), Mathf.Abs(lootSpawnHalfExtents.x)),
-                    Random.Range(-Mathf.Abs(lootSpawnHalfExtents.y), Mathf.Abs(lootSpawnHalfExtents.y)),
+                    Random.Range(-Mathf.Abs(bounds.x), Mathf.Abs(bounds.x)),
+                    Random.Range(-Mathf.Abs(bounds.y), Mathf.Abs(bounds.y)),
                     0f
                 );
             }

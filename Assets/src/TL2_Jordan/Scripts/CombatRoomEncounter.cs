@@ -11,6 +11,15 @@ public class CombatRoomEncounter : MonoBehaviour
     [SerializeField, Min(0f)] private float spawnClearance = 0.5f;
 
     private readonly List<EnemyController> spawnedEnemies = new List<EnemyController>();
+    private IReadOnlyList<Vector2> spawnOffsets;
+    private Transform encounterPlayer;
+    private Transform pendingPlayer;
+    private RoomView roomView;
+
+    public void ConfigureLayout(Room room)
+    {
+        spawnOffsets = room.EnemySpawnPoints;
+    }
 
     public bool HasSpawned { get; private set; }
     public bool IsCleared { get; private set; }
@@ -32,14 +41,42 @@ public class CombatRoomEncounter : MonoBehaviour
 
     private void Update()
     {
+        if (!HasSpawned && pendingPlayer != null)
+            TrySpawn(pendingPlayer);
+        UpdateDoorLock();
         // Poll our own controllers: the global defeat event does not identify a room.
         // Defeated enemies can remain visible during their death animation.
         if (!HasSpawned || IsCleared || spawnedEnemies.Count == 0 || RemainingEnemies > 0)
             return;
 
         IsCleared = true;
+        if (roomView != null)
+            roomView.SetCombatLocked(false);
         Debug.Log("Combat room cleared: " + name, this);
         OnRoomCleared?.Invoke(this);
+    }
+
+    private void UpdateDoorLock()
+    {
+        if (roomView == null || !HasSpawned || IsCleared)
+            return;
+        if (RemainingEnemies == 0 || encounterPlayer == null)
+        {
+            roomView.SetCombatLocked(false);
+            return;
+        }
+        if (roomView.IsCombatLocked)
+            return;
+        Physics2D.SyncTransforms();
+        if (roomView.CanCloseDoorsAround(encounterPlayer))
+            roomView.SetCombatLocked(true);
+    }
+
+    private void OnDisable()
+    {
+        pendingPlayer = null;
+        if (roomView != null)
+            roomView.SetCombatLocked(false);
     }
 
     public void TrySpawn(Transform player)
@@ -47,19 +84,38 @@ public class CombatRoomEncounter : MonoBehaviour
         if (HasSpawned || player == null)
             return;
 
+        pendingPlayer = null;
+
         if (enemyPrefab == null || enemyPrefab.GetComponent<EnemyController>() == null)
         {
             Debug.LogWarning("Combat room needs a prefab with an EnemyController.", this);
             return;
         }
 
-        // Stay on the clear central arena, away from walls and decorative pillars.
-        var positions = new List<Vector3>();
-        for (int x = -1; x <= 1; x++)
+        roomView = GetComponent<RoomView>();
+        if (roomView != null)
         {
-            for (int y = -1; y <= 1; y++)
-                positions.Add(transform.position + new Vector3(x * 3f, y * 2f, 0f));
+            // Crossing the room boundary queues entry. Commit the encounter only
+            // when the same safe-entry check can close the doors in this call.
+            Physics2D.SyncTransforms();
+            if (!roomView.CanCloseDoorsAround(player))
+            {
+                pendingPlayer = player;
+                return;
+            }
         }
+
+        // Stay on the clear central arena, away from walls and decorative pillars.
+        if (spawnOffsets == null)
+        {
+            // Support encounters placed manually, outside DungeonRoomVisualizer.
+            Room layout = new CombatRoom();
+            layout.GenerateLayout();
+            ConfigureLayout(layout);
+        }
+        var positions = new List<Vector3>();
+        foreach (Vector2 offset in spawnOffsets)
+            positions.Add(transform.position + new Vector3(offset.x, offset.y, 0f));
 
         // Shuffle once so every room need not use the same starting arrangement.
         for (int i = positions.Count - 1; i > 0; i--)
@@ -70,6 +126,7 @@ public class CombatRoomEncounter : MonoBehaviour
             positions[other] = temporary;
         }
 
+        encounterPlayer = player;
         HasSpawned = true;
         int spawned = 0;
         int requested = Mathf.Clamp(enemyCount, 1, positions.Count);
@@ -92,6 +149,7 @@ public class CombatRoomEncounter : MonoBehaviour
                 break;
         }
 
+        UpdateDoorLock();
         Debug.Log("Combat encounter in " + name + ": spawned " + spawned + " enemies.", this);
         if (spawned < requested)
             Debug.LogWarning("Not enough clear positions for all requested enemies in " + name + ".", this);

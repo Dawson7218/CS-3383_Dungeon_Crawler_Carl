@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
 public class DungeonGenerationTests
@@ -96,7 +97,65 @@ public class DungeonGenerationTests
     {
         return string.Join("|", rooms.OrderBy(room => room.GetPosition().x)
             .ThenBy(room => room.GetPosition().y)
-            .Select(room => room.GetPosition() + ":" + room.getRoomType()));
+            .Select(room => room.GetPosition() + ":" + room.getRoomType() + ":" +
+                string.Join(",", Directions.Select(direction => direction + "=" +
+                    (room.GetNeighbor(direction)?.GetPosition().ToString() ?? "null")))));
+    }
+
+    [Test]
+    public void ChampionAcceptanceChecksOneThousandMapsAndOneHundredDeterminismAndTransitionRuns()
+    {
+        for (int seed = 0; seed < 1000; seed++)
+        {
+            List<Room> generated = Generate(20, seed);
+            Assert.That(RoomMapValidator.TryValidate(generated, 20, out string reason), Is.True, reason);
+            Assert.That(DistancesFrom(generator.GetCurrentRoom()).Count, Is.EqualTo(20));
+            Assert.That(generator.LastGenerationAttempts, Is.EqualTo(1));
+            if (seed >= 100) continue;
+            string signature = LayoutSignature(generated);
+            Assert.That(LayoutSignature(Generate(20, seed)), Is.EqualTo(signature));
+            foreach (Room room in generator.GetAllRooms())
+            foreach (Direction direction in Directions)
+            {
+                generator.TrySetCurrentRoom(room);
+                Room expected = room.GetNeighbor(direction);
+                bool success = generator.TryTransition(direction, out Room next);
+                Assert.That(success, Is.EqualTo(expected != null));
+                Assert.That(next, Is.SameAs(expected));
+                Assert.That(generator.GetCurrentRoom(), Is.SameAs(expected ?? room));
+            }
+        }
+    }
+
+    [Test]
+    public void OutsideRunNeighborIsRejectedWithNullOutputAndNoStateChange()
+    {
+        Generate();
+        Room start = generator.GetCurrentRoom();
+        Room outside = new RoomFactory().CreateRoom(RoomType.CorridorRoom);
+        outside.SetPosition(Vector2Int.right);
+        start.AddNeighbor(Direction.East, outside);
+        outside.AddNeighbor(Direction.West, start);
+        int events = 0;
+        generator.OnRoomChanged += room => events++;
+        LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("Rejected invalid transition"));
+        Assert.That(generator.TryTransition(Direction.East, out Room next), Is.False);
+        Assert.That(next, Is.Null);
+        Assert.That(generator.GetCurrentRoom(), Is.SameAs(start));
+        Assert.That(events, Is.Zero);
+        Assert.That(start.GetNeighbor(Direction.East), Is.SameAs(outside));
+    }
+
+    [Test]
+    public void NonadjacentRoomInSameRunIsAlsoRejected()
+    {
+        Room boss = Boss(Generate());
+        Room start = generator.GetCurrentRoom();
+        start.AddNeighbor(Direction.East, boss);
+        LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("Rejected invalid transition"));
+        Assert.That(generator.TryTransition(Direction.East, out Room next), Is.False);
+        Assert.That(next, Is.Null);
+        Assert.That(generator.GetCurrentRoom(), Is.SameAs(start));
     }
 
     [Test]
@@ -104,6 +163,70 @@ public class DungeonGenerationTests
     {
         Assert.That(generator.GetCurrentRoom(), Is.Null);
         Assert.That(generator.GetAllRooms(), Is.Empty);
+    }
+
+    [Test]
+    public void LargeBossFootprintsNeverOverlapAndRemainReachableAcrossSeeds()
+    {
+        for (int seed = 0; seed < 200; seed++)
+        {
+            int count = new[] { 2, 3, 5, 20, 80 }[seed % 5];
+            List<Room> generated = Generate(count, seed);
+            var occupied = new HashSet<Vector2Int>();
+            foreach (Room room in generated)
+            foreach (Vector2Int cell in room.GetOccupiedCells())
+                Assert.That(occupied.Add(cell), Is.True, "Overlapping footprint, seed " + seed);
+            Room boss = Boss(generated);
+            Assert.That(boss.GridSize, Is.EqualTo(new Vector2Int(2, 2)));
+            Assert.That(boss.GetOccupiedCells().Count(), Is.EqualTo(4));
+            Assert.That(occupied.Count, Is.EqualTo(count + 3));
+            var distances = DistancesFrom(generator.GetCurrentRoom());
+            Assert.That(distances.Count, Is.EqualTo(count));
+            Assert.That(distances[boss], Is.GreaterThanOrEqualTo(Mathf.Min(4, count - 1)));
+            Assert.That(Directions.Count(boss.HasNeighbor), Is.EqualTo(1));
+        }
+    }
+
+    [Test]
+    public void BossPlacementVariesItsDirectionAndDistance()
+    {
+        var entrances = new HashSet<Direction>();
+        var distances = new HashSet<int>();
+        var positions = new HashSet<Vector2Int>();
+        for (int seed = 0; seed < 100; seed++)
+        {
+            Room boss = Boss(Generate(20, seed));
+            entrances.Add(Directions.Single(boss.HasNeighbor));
+            distances.Add(DistancesFrom(generator.GetCurrentRoom())[boss]);
+            positions.Add(boss.GetPosition());
+        }
+        Assert.That(entrances.Count, Is.EqualTo(4));
+        Assert.That(distances.Count, Is.GreaterThan(1));
+        Assert.That(positions.Count, Is.GreaterThan(10));
+    }
+
+    [Test]
+    public void BossApproachIsAlwaysAQuietCorridorEvenWithGuaranteedCombatOrTreasure()
+    {
+        foreach (bool treasure in new[] { false, true })
+        {
+            SetSetting("treasureChance", treasure ? 1f : 0f);
+            SetSetting("maxTreasureRooms", 100);
+            SetSetting("combatChance", 1f);
+            for (int seed = 0; seed < 50; seed++)
+            {
+                List<Room> rooms = Generate(20, seed);
+                Room boss = Boss(rooms);
+                Room approach = boss.GetNeighbor(Directions.Single(boss.HasNeighbor));
+                Assert.That(approach, Is.TypeOf<CorridorRoom>());
+                Assert.That(approach.getRoomType(), Is.EqualTo(RoomType.CorridorRoom));
+                Assert.That(approach.EnemySpawnPoints, Is.Empty);
+                var corridor = (CorridorRoom)approach;
+                Assert.That(corridor.BossEntranceDirection.HasValue, Is.True);
+                Assert.That(corridor.GetNeighbor(corridor.BossEntranceDirection.Value), Is.SameAs(boss));
+                Assert.That(rooms.OfType<CorridorRoom>().Count(room => room.BossEntranceDirection.HasValue), Is.EqualTo(1));
+            }
+        }
     }
 
     [Test]
@@ -232,18 +355,21 @@ public class DungeonGenerationTests
         {
             Room neighbor = room.GetNeighbor(direction);
             if (neighbor != null)
-                Assert.That(neighbor.GetPosition(), Is.EqualTo(room.GetPosition() + Offset(direction)));
+                Assert.That(neighbor.GetOccupiedCells(), Does.Contain(room.GetDoorwayCell(direction) + Offset(direction)));
         }
     }
 
     [Test]
     public void AllOccupiedAdjacentCellsAreConnectedAndEmptyCellsAreNot()
     {
-        var byPosition = Generate(50).ToDictionary(room => room.GetPosition());
-        foreach (Room room in byPosition.Values)
+        var generated = Generate(50);
+        var byPosition = generated.SelectMany(room => room.GetOccupiedCells().Select(cell => new { cell, room }))
+            .ToDictionary(entry => entry.cell, entry => entry.room);
+        foreach (Room room in generated)
         foreach (Direction direction in Directions)
         {
-            byPosition.TryGetValue(room.GetPosition() + Offset(direction), out Room expected);
+            byPosition.TryGetValue(room.GetDoorwayCell(direction) + Offset(direction), out Room expected);
+            if (expected == room) expected = null;
             Assert.That(room.GetNeighbor(direction), Is.SameAs(expected));
         }
     }
@@ -301,7 +427,7 @@ public class DungeonGenerationTests
         SetSetting("treasureChance", 1f);
         SetSetting("maxTreasureRooms", 100);
         List<Room> rooms = Generate(12);
-        Assert.That(rooms.Count(room => room is TreasureRoom), Is.EqualTo(10));
+        Assert.That(rooms.Count(room => room is TreasureRoom), Is.EqualTo(9));
         Assert.That(generator.GetCurrentRoom(), Is.TypeOf<CorridorRoom>());
         Assert.That(rooms.Count(room => room is BossRoom), Is.EqualTo(1));
     }
@@ -311,7 +437,7 @@ public class DungeonGenerationTests
     {
         SetSetting("treasureChance", 0f);
         SetSetting("combatChance", 1f);
-        Assert.That(Generate(12).Count(room => room is CombatRoom), Is.EqualTo(10));
+        Assert.That(Generate(12).Count(room => room is CombatRoom), Is.EqualTo(9));
     }
 
     [Test]
@@ -412,11 +538,12 @@ public class DungeonGenerationTests
     public void ValidTransitionNotifiesOnceWithTheDestination()
     {
         Generate();
-        Room expected = generator.GetCurrentRoom().GetNeighbor(Direction.East);
+        Direction exit = Directions.First(generator.GetCurrentRoom().HasNeighbor);
+        Room expected = generator.GetCurrentRoom().GetNeighbor(exit);
         int changes = 0;
         Room announced = null;
         generator.OnRoomChanged += room => { changes++; announced = room; };
-        Assert.That(generator.TryTransition(Direction.East, out Room next), Is.True);
+        Assert.That(generator.TryTransition(exit, out Room next), Is.True);
         Assert.That(next, Is.SameAs(expected));
         Assert.That(generator.GetCurrentRoom(), Is.SameAs(expected));
         Assert.That(announced, Is.SameAs(expected));
@@ -428,8 +555,9 @@ public class DungeonGenerationTests
     {
         Generate();
         Room start = generator.GetCurrentRoom();
-        Assert.That(generator.TryTransition(Direction.East, out _), Is.True);
-        Assert.That(generator.TryTransition(Direction.West, out Room returned), Is.True);
+        Direction exit = Directions.First(start.HasNeighbor);
+        Assert.That(generator.TryTransition(exit, out _), Is.True);
+        Assert.That(generator.TryTransition(Opposite(exit), out Room returned), Is.True);
         Assert.That(returned, Is.SameAs(start));
     }
 }

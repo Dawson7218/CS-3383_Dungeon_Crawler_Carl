@@ -5,10 +5,150 @@ using UnityEngine.TestTools;
 
 public class CombatRoomEncounterTests
 {
+    private class SingleSpawnLayout : Room
+    {
+        public override void GenerateLayout()
+        {
+            base.GenerateLayout();
+            AddEnemySpawnPoint(new Vector2(1f, 1f));
+        }
+    }
+
+    [Test]
+    public void EncounterUsesTheLogicalRoomsGeneratedSpawnPoints()
+    {
+        Room layout = new SingleSpawnLayout();
+        layout.GenerateLayout();
+        encounter.ConfigureLayout(layout);
+        encounter.TrySpawn(player.transform);
+        EnemyController[] enemies = room.GetComponentsInChildren<EnemyController>();
+        Assert.That(enemies.Length, Is.EqualTo(1));
+        Assert.That(enemies[0].transform.localPosition, Is.EqualTo(new Vector3(1f, 1f, 0f)));
+    }
+
     private GameObject room;
     private GameObject player;
     private GameObject enemyPrefab;
     private CombatRoomEncounter encounter;
+
+    private RoomView PrepareDoors()
+    {
+        RoomView view = room.AddComponent<RoomView>();
+        Room layout = new CombatRoom();
+        foreach (Direction direction in System.Enum.GetValues(typeof(Direction)))
+        {
+            layout.AddNeighbor(direction, new CorridorRoom());
+            var door = new GameObject(direction + "DoorBlocker");
+            door.transform.SetParent(room.transform, false);
+            bool horizontal = direction == Direction.North || direction == Direction.South;
+            door.transform.localPosition = direction == Direction.North ? new Vector3(0, 5.75f, 0) :
+                direction == Direction.South ? new Vector3(0, -5.75f, 0) :
+                direction == Direction.East ? new Vector3(9.75f, 0, 0) : new Vector3(-9.75f, 0, 0);
+            door.AddComponent<BoxCollider2D>().size = horizontal ? new Vector2(4, 0.5f) : new Vector2(0.5f, 4);
+        }
+        view.ConfigureDoorways(layout);
+        Physics2D.SyncTransforms();
+        return view;
+    }
+
+    private void TickEncounter()
+    {
+        typeof(CombatRoomEncounter).GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic)
+            .Invoke(encounter, null);
+    }
+
+    [Test]
+    public void DoorLockWaitsForPlayersColliderNotJustItsCenter()
+    {
+        RoomView view = PrepareDoors();
+        player.transform.position = room.transform.position + Vector3.left * 8.8f;
+        player.AddComponent<BoxCollider2D>().size = new Vector2(2, 1);
+        Physics2D.SyncTransforms();
+        encounter.TrySpawn(player.transform);
+        Assert.That(view.IsCombatLocked, Is.False);
+        Assert.That(encounter.HasSpawned, Is.False);
+        Assert.That(room.GetComponentsInChildren<EnemyController>(), Is.Empty);
+        player.transform.position = room.transform.position + Vector3.left * 8f;
+        TickEncounter();
+        Assert.That(view.IsCombatLocked, Is.True);
+        Assert.That(encounter.HasSpawned, Is.True);
+    }
+
+    [Test]
+    public void CombatLocksOnlyAfterPlayerClearsDoorwayAndReopensAfterFinalEnemy()
+    {
+        RoomView view = PrepareDoors();
+        player.transform.position = room.transform.position + Vector3.left * 9.6f;
+        encounter.TrySpawn(player.transform);
+        Assert.That(view.IsCombatLocked, Is.False);
+        Assert.That(encounter.HasSpawned, Is.False);
+        Assert.That(room.GetComponentsInChildren<EnemyController>(), Is.Empty);
+        player.transform.position = room.transform.position + Vector3.left * 8f;
+        TickEncounter();
+        Assert.That(view.IsCombatLocked, Is.True);
+        foreach (Direction direction in System.Enum.GetValues(typeof(Direction)))
+            Assert.That(room.transform.Find(direction + "DoorBlocker").gameObject.activeSelf, Is.True);
+        EnemyController[] enemies = room.GetComponentsInChildren<EnemyController>();
+        Object.DestroyImmediate(enemies[0].gameObject);
+        TickEncounter();
+        Assert.That(view.IsCombatLocked, Is.True);
+        for (int i = 1; i < enemies.Length; i++)
+            Object.DestroyImmediate(enemies[i].gameObject);
+        TickEncounter();
+        Assert.That(encounter.IsCleared, Is.True);
+        Assert.That(view.IsCombatLocked, Is.False);
+        foreach (Direction direction in System.Enum.GetValues(typeof(Direction)))
+            Assert.That(room.transform.Find(direction + "DoorBlocker").gameObject.activeSelf, Is.False);
+        encounter.TrySpawn(player.transform);
+        TickEncounter();
+        Assert.That(view.IsCombatLocked, Is.False);
+    }
+
+    [Test]
+    public void BackingOutOfDoorwayDoesNotStartCombatAndReentryStartsOnce()
+    {
+        RoomView view = PrepareDoors();
+        player.transform.position = room.transform.position + Vector3.left * 9.6f;
+        encounter.TrySpawn(player.transform);
+        player.transform.position = room.transform.position + Vector3.left * 11f;
+        TickEncounter();
+        Assert.That(encounter.HasSpawned, Is.False);
+        Assert.That(view.IsCombatLocked, Is.False);
+        Assert.That(room.GetComponentsInChildren<EnemyController>(), Is.Empty);
+        player.transform.position = room.transform.position + Vector3.left * 8f;
+        encounter.TrySpawn(player.transform);
+        TickEncounter();
+        Assert.That(encounter.HasSpawned, Is.True);
+        Assert.That(view.IsCombatLocked, Is.True);
+        Assert.That(room.GetComponentsInChildren<EnemyController>().Length, Is.EqualTo(3));
+    }
+
+    [Test]
+    public void EmptyEncounterDoesNotLockDoors()
+    {
+        RoomView view = PrepareDoors();
+        encounter.ConfigureLayout(new CorridorRoom());
+        encounter.TrySpawn(player.transform);
+        TickEncounter();
+        Assert.That(encounter.RemainingEnemies, Is.Zero);
+        Assert.That(view.IsCombatLocked, Is.False);
+    }
+
+    [Test]
+    public void LockedRoomContainsLargeMovementStepsAndDisablingReleasesDoors()
+    {
+        RoomView view = PrepareDoors();
+        encounter.TrySpawn(player.transform);
+        Assert.That(view.IsCombatLocked, Is.True);
+        player.transform.position = room.transform.position + new Vector3(15, 9, 0);
+        Physics2D.SyncTransforms();
+        view.KeepPlayerInside(player.transform);
+        Vector3 offset = player.transform.position - room.transform.position;
+        Assert.That(offset.x, Is.LessThan(9.5f));
+        Assert.That(offset.y, Is.LessThan(5.5f));
+        encounter.enabled = false;
+        Assert.That(view.IsCombatLocked, Is.False);
+    }
 
     [SetUp]
     public void SetUp()

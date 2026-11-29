@@ -33,311 +33,178 @@ public class DungeonGenerator : MonoBehaviour
         Vector2Int.right
     };
 
+    private const int MaximumGenerationAttempts = 8;
+    private readonly RoomFactory roomFactory = new RoomFactory();
+    public int LastGenerationAttempts { get; private set; }
+
     public Room GenerateRun(int seed, int roomCount)
     {
         rooms.Clear();
         currentRoom = null;
-
-        System.Random random = new System.Random(seed);
+        LastGenerationAttempts = 0;
         roomCount = Mathf.Max(1, roomCount);
+        // Keep one PRNG for the whole request: retries advance the seeded state.
+        var random = new System.Random(seed);
+        for (int attempt = 1; attempt <= MaximumGenerationAttempts; attempt++)
+        {
+            LastGenerationAttempts = attempt;
+            List<Room> candidate = CreateCandidate(random, roomCount);
+            if (!RoomMapValidator.TryValidate(candidate, roomCount, out string reason))
+            {
+                Debug.LogWarning("Rejected dungeon candidate for seed " + seed +
+                    ", attempt " + attempt + ": " + reason, this);
+                continue;
+            }
+            // Publish only the validated candidate, after all layouts are complete.
+            foreach (Room room in candidate)
+                room.GenerateLayout();
+            rooms.AddRange(candidate);
+            foreach (Room room in rooms)
+                OnRoomGenerated?.Invoke(room);
+            currentRoom = rooms[0];
+            OnRoomChanged?.Invoke(currentRoom);
+            Debug.Log("Generated " + rooms.Count + " validated rooms.", this);
+            return currentRoom;
+        }
+        // A programming/configuration error must not publish an invalid map or loop forever.
+        throw new InvalidOperationException("Could not generate a valid dungeon for seed " + seed +
+            " after " + MaximumGenerationAttempts + " attempts.");
+    }
 
-
-        Vector2Int bossPosition;
-
-        List<Vector2Int> positions = GeneratePositions(
-            random,
-            roomCount,
-            out bossPosition
-        );
-
-
-        // STEP 3: Create the appropriate room objects.
+    // Kept separate so alternative placement strategies use the same validation gate.
+    protected virtual List<Room> CreateCandidate(System.Random random, int roomCount)
+    {
+        List<Vector2Int> positions = GeneratePositions(random, roomCount,
+            out Vector2Int bossPosition, out Vector2Int bossApproachPosition);
+        var candidate = new List<Room>();
         int treasureCount = 0;
-
         foreach (Vector2Int position in positions)
         {
-            Room room;
-
+            RoomType type;
             if (position == bossPosition)
+                type = RoomType.BossRoom;
+            else if (position == Vector2Int.zero || position == bossApproachPosition)
+                type = RoomType.CorridorRoom;
+            else if (treasureCount < maxTreasureRooms && random.NextDouble() < treasureChance)
             {
-                room = new BossRoom();
-                room.SetRoomType(RoomType.BossRoom);
-            }
-            else if (position == Vector2Int.zero)
-            {
-                // The starting room is always a corridor.
-                room = new CorridorRoom();
-                room.SetRoomType(RoomType.CorridorRoom);
-            }
-            else if (treasureCount < maxTreasureRooms &&
-                     random.NextDouble() < treasureChance)
-            {
-                room = new TreasureRoom();
-                room.SetRoomType(RoomType.TreasureRoom);
+                type = RoomType.TreasureRoom;
                 treasureCount++;
             }
             else if (random.NextDouble() < combatChance)
-            {
-                room = new CombatRoom();
-                room.SetRoomType(RoomType.CombatRoom);
-            }
+                type = RoomType.CombatRoom;
             else
-            {
-                room = new CorridorRoom();
-                room.SetRoomType(RoomType.CorridorRoom);
-            }
-
+                type = RoomType.CorridorRoom;
+            Room room = roomFactory.CreateRoom(type);
+            if (room == null)
+                return null;
             room.SetPosition(position);
-            rooms.Add(room);
+            candidate.Add(room);
         }
-
-        // STEP 4: Connect adjacent rooms.
-        ConnectRooms();
-
-        // STEP 5: Generate layouts.
-        foreach (Room room in rooms)
-        {
-            room.GenerateLayout();
-        }
-
-        // Notify listeners after all layouts are complete.
-        foreach (Room room in rooms)
-        {
-            OnRoomGenerated?.Invoke(room);
-        }
-
-        // STEP 6: Set the starting room.
-        currentRoom = rooms[0];
-        OnRoomChanged?.Invoke(currentRoom);
-
-        Debug.Log(
-            "Generated " + rooms.Count +
-            " rooms, including " + treasureCount +
-            " treasure rooms."
-        );
-
-        return currentRoom;
+        ConnectRooms(candidate);
+        return candidate;
     }
-
-
     private List<Vector2Int> GeneratePositions(
-        System.Random random,
-        int roomCount,
-        out Vector2Int bossPosition)
+        System.Random random, int roomCount, out Vector2Int bossPosition,
+        out Vector2Int bossApproachPosition)
     {
-        List<Vector2Int> positions = new List<Vector2Int>();
-
-        HashSet<Vector2Int> occupied =
-            new HashSet<Vector2Int>();
-
-        List<Vector2Int> frontier = new List<Vector2Int>();
-
-        Vector2Int start = Vector2Int.zero;
-        positions.Add(start);
-        occupied.Add(start);
-
-        // Special case: a one-room dungeon.
+        var positions = new List<Vector2Int> { Vector2Int.zero };
         if (roomCount == 1)
         {
-            bossPosition = start;
+            bossPosition = Vector2Int.zero;
+            bossApproachPosition = Vector2Int.zero;
             return positions;
         }
 
-        // We cannot require more transitions than
-        // the number of other rooms available.
-        int distance = Mathf.Clamp(
-            minBossDistance, 1, roomCount - 1
-        );
-
-        // Reserve a straight path to the boss.
-        for (int i = 1; i < distance; i++)
+        int minimum = Mathf.Clamp(minBossDistance, 1, roomCount - 1);
+        int distance = random.Next(minimum, Mathf.Max(minimum, roomCount / 2) + 1);
+        // A monotonic L-shaped route has no shortcuts below the required distance.
+        // Rotate it and choose how much of each leg to use, reproducibly by seed.
+        Vector2Int forward = directions[random.Next(directions.Length)];
+        Vector2Int side = new Vector2Int(-forward.y, forward.x);
+        if (random.Next(2) == 0) side = -side;
+        int sidewaysSteps = random.Next(distance);
+        Vector2Int cursor = Vector2Int.zero;
+        for (int i = 0; i < distance - 1; i++)
         {
-            Vector2Int position = new Vector2Int(i, 0);
-
-            positions.Add(position);
-            occupied.Add(position);
+            cursor += i < sidewaysSteps ? side : forward;
+            positions.Add(cursor);
         }
+        Vector2Int entrance = cursor;
+        bossApproachPosition = entrance;
+        Vector2Int nearCell = entrance + forward;
+        // Extend away from the approach, then normalize to the lower-left anchor.
+        Vector2Int farCell = nearCell + forward + side;
+        bossPosition = new Vector2Int(Mathf.Min(nearCell.x, farCell.x), Mathf.Min(nearCell.y, farCell.y));
+        var reserved = new HashSet<Vector2Int>();
+        for (int x = 0; x < 2; x++)
+        for (int y = 0; y < 2; y++)
+            reserved.Add(bossPosition + new Vector2Int(x, y));
 
-        bossPosition = new Vector2Int(distance, 0);
-        Vector2Int reservedBossPosition = bossPosition;
-
-        // Identify other possible room positions.
+        var occupied = new HashSet<Vector2Int>(positions);
+        // Reserve the entire footprint before expanding other rooms. Its perimeter
+        // is also excluded except for the intended entrance, preventing extra doors.
+        var excluded = new HashSet<Vector2Int>(reserved);
+        foreach (Vector2Int cell in reserved)
+        foreach (Vector2Int direction in directions)
+            excluded.Add(cell + direction);
+        excluded.Remove(entrance);
+        occupied.UnionWith(reserved);
+        var frontier = new List<Vector2Int>();
         foreach (Vector2Int position in positions)
-        {
             AddToFrontier(position, occupied, frontier);
-        }
-
-        // Remove positions that would create
-        // additional entrances to the boss.
-        frontier.RemoveAll(position =>
-            IsTooCloseToBoss(position, reservedBossPosition));
-
-        // Randomly generate remaining rooms.
+        frontier.RemoveAll(excluded.Contains);
         while (positions.Count < roomCount - 1)
         {
             int index = random.Next(frontier.Count);
             Vector2Int position = frontier[index];
-
             frontier.RemoveAt(index);
-
             positions.Add(position);
             occupied.Add(position);
-
             AddToFrontier(position, occupied, frontier);
-
-            frontier.RemoveAll(candidate =>
-                IsTooCloseToBoss(candidate, reservedBossPosition));
+            frontier.RemoveAll(excluded.Contains);
         }
-
-        // Add the reserved boss room last.
         positions.Add(bossPosition);
-
         return positions;
     }
 
-
-    private bool IsTooCloseToBoss(
-        Vector2Int position,
-        Vector2Int bossPosition)
-    {
-        // Never place another room at the boss position.
-        if (position == bossPosition)
-            return true;
-
-        // Allow the one intended entrance.
-        Vector2Int entrance = bossPosition + Vector2Int.left;
-
-        if (position == entrance)
-            return false;
-
-        // Check the four adjacent grid cells.
-        foreach (Vector2Int direction in directions)
-        {
-            if (position == bossPosition + direction)
-                return true;
-        }
-
-        return false;
-    }
-
-    private void AddToFrontier(
-        Vector2Int position,
-        HashSet<Vector2Int> occupied,
+    private void AddToFrontier(Vector2Int position, HashSet<Vector2Int> occupied,
         List<Vector2Int> frontier)
     {
         foreach (Vector2Int direction in directions)
         {
             Vector2Int neighbor = position + direction;
-
-            if (!occupied.Contains(neighbor) &&
-                !frontier.Contains(neighbor))
-            {
+            if (!occupied.Contains(neighbor) && !frontier.Contains(neighbor))
                 frontier.Add(neighbor);
-            }
         }
     }
 
-    private Vector2Int FindBossPosition(
-        List<Vector2Int> positions,
-        System.Random random)
+    private void ConnectRooms(List<Room> candidate)
     {
-        HashSet<Vector2Int> occupied =
-            new HashSet<Vector2Int>(positions);
-
-        Queue<Vector2Int> queue =
-            new Queue<Vector2Int>();
-
-        Dictionary<Vector2Int, int> distances =
-            new Dictionary<Vector2Int, int>();
-
-        Vector2Int start = Vector2Int.zero;
-
-        queue.Enqueue(start);
-        distances[start] = 0;
-
-        int maxDistance = 0;
-
-        List<Vector2Int> farthestPositions =
-            new List<Vector2Int>();
-
-        while (queue.Count > 0)
+        var roomMap = new Dictionary<Vector2Int, Room>();
+        foreach (Room room in candidate)
+        foreach (Vector2Int cell in room.GetOccupiedCells())
         {
-            Vector2Int current = queue.Dequeue();
-            int distance = distances[current];
-
-            if (distance > maxDistance)
-            {
-                maxDistance = distance;
-                farthestPositions.Clear();
-                farthestPositions.Add(current);
-            }
-            else if (distance == maxDistance)
-            {
-                farthestPositions.Add(current);
-            }
-
-            foreach (Vector2Int direction in directions)
-            {
-                Vector2Int neighbor = current + direction;
-
-                if (occupied.Contains(neighbor) &&
-                    !distances.ContainsKey(neighbor))
-                {
-                    distances[neighbor] = distance + 1;
-                    queue.Enqueue(neighbor);
-                }
-            }
+            // Let the validator reject overlaps instead of throwing while linking.
+            if (roomMap.ContainsKey(cell)) return;
+            roomMap.Add(cell, room);
         }
 
-        // A one-room dungeon uses its only room as the boss.
-        if (farthestPositions.Count == 0)
-            return start;
-
-        // Break ties randomly but reproducibly.
-        int index = random.Next(farthestPositions.Count);
-        return farthestPositions[index];
+        foreach (Room room in candidate)
+        foreach (Vector2Int cell in room.GetOccupiedCells())
+        {
+            ConnectNeighbor(room, cell, Vector2Int.up, Direction.North, roomMap);
+            ConnectNeighbor(room, cell, Vector2Int.down, Direction.South, roomMap);
+            ConnectNeighbor(room, cell, Vector2Int.right, Direction.East, roomMap);
+            ConnectNeighbor(room, cell, Vector2Int.left, Direction.West, roomMap);
+        }
     }
 
-    private void ConnectRooms()
+    private void ConnectNeighbor(Room room, Vector2Int cell, Vector2Int offset,
+        Direction direction, Dictionary<Vector2Int, Room> roomMap)
     {
-        Dictionary<Vector2Int, Room> roomMap =
-            new Dictionary<Vector2Int, Room>();
-
-        foreach (Room room in rooms)
-        {
-            roomMap.Add(room.GetPosition(), room);
-        }
-
-        foreach (Room room in rooms)
-        {
-            Vector2Int position = room.GetPosition();
-
-            ConnectNeighbor(room, position + Vector2Int.up,
-                Direction.North, roomMap);
-
-            ConnectNeighbor(room, position + Vector2Int.down,
-                Direction.South, roomMap);
-
-            ConnectNeighbor(room, position + Vector2Int.right,
-                Direction.East, roomMap);
-
-            ConnectNeighbor(room, position + Vector2Int.left,
-                Direction.West, roomMap);
-        }
+        if (roomMap.TryGetValue(cell + offset, out Room neighbor) && neighbor != room)
+            room.AddNeighbor(direction, neighbor, cell);
     }
-
-    private void ConnectNeighbor(
-        Room room,
-        Vector2Int position,
-        Direction direction,
-        Dictionary<Vector2Int, Room> roomMap)
-    {
-        if (roomMap.TryGetValue(position, out Room neighbor))
-        {
-            room.AddNeighbor(direction, neighbor);
-        }
-    }
-
     public Room GetCurrentRoom()
     {
         return currentRoom;
@@ -369,8 +236,16 @@ public class DungeonGenerator : MonoBehaviour
         if (neighbor == null)
             return false;
 
+        if (!rooms.Contains(neighbor) || !RoomMapValidator.IsValidConnection(currentRoom, dir, neighbor))
+        {
+            Debug.LogWarning("Rejected invalid transition from " + currentRoom.GetPosition() +
+                " toward " + dir + " to " + neighbor.GetPosition() + ".", this);
+            return false;
+        }
+        if (!TrySetCurrentRoom(neighbor))
+            return false;
         nextRoom = neighbor;
-        return TrySetCurrentRoom(neighbor);
+        return true;
     }
 
     public List<Room> GetAllRooms()
@@ -379,52 +254,5 @@ public class DungeonGenerator : MonoBehaviour
     }
 
 
-    private void TestBossRoom()
-    {
-        GenerateRun(12345, 20);
-
-        Room boss = null;
-
-        foreach (Room room in rooms)
-        {
-            if (room.getRoomType() == RoomType.BossRoom)
-            {
-                boss = room;
-                break;
-            }
-        }
-
-        if (boss == null)
-        {
-            Debug.LogError("No boss room generated!");
-            return;
-        }
-
-        int connections = 0;
-
-        foreach (Direction direction in
-                System.Enum.GetValues(typeof(Direction)))
-        {
-            if (boss.HasNeighbor(direction))
-                connections++;
-        }
-
-        Debug.Log("Boss position: " + boss.GetPosition());
-        Debug.Log("Boss connections: " + connections);
-
-        if (connections == 1)
-            Debug.Log("PASS: Boss has exactly one entrance.");
-        else
-            Debug.LogError("FAIL: Incorrect boss connections.");
-
-        // The reserved path is straight, so its length
-        // equals the boss's X coordinate.
-        int distance = boss.GetPosition().x;
-
-        if (distance >= minBossDistance)
-            Debug.Log("PASS: Boss distance requirement met.");
-        else
-            Debug.LogError("FAIL: Boss is too close to start.");
-    }
 
 }

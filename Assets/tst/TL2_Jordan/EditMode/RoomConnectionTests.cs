@@ -6,7 +6,7 @@ public class RoomConnectionTests
     [Test]
     public void MissingNeighborReturnsNullAndIsNotReportedAsConnected()
     {
-        var room = new Room();
+        var room = new CorridorRoom();
         Assert.That(room.GetNeighbor(Direction.North), Is.Null);
         Assert.That(room.HasNeighbor(Direction.North), Is.False);
     }
@@ -14,7 +14,7 @@ public class RoomConnectionTests
     [Test]
     public void AddingOneNeighborDoesNotConnectOtherDirections()
     {
-        var room = new Room();
+        var room = new CorridorRoom();
         var neighbor = new CombatRoom();
         room.AddNeighbor(Direction.East, neighbor);
         Assert.That(room.GetNeighbor(Direction.East), Is.SameAs(neighbor));
@@ -27,9 +27,9 @@ public class RoomConnectionTests
     [Test]
     public void SeparateRoomsDoNotShareTheirNeighborCollections()
     {
-        var first = new Room();
-        var second = new Room();
-        first.AddNeighbor(Direction.North, new Room());
+        var first = new CorridorRoom();
+        var second = new CorridorRoom();
+        first.AddNeighbor(Direction.North, new CorridorRoom());
         Assert.That(first.HasNeighbor(Direction.North), Is.True);
         Assert.That(second.HasNeighbor(Direction.North), Is.False);
     }
@@ -37,11 +37,11 @@ public class RoomConnectionTests
     [Test]
     public void ReplacingANeighborPreservesTheOtherConnections()
     {
-        var room = new Room();
-        var north = new Room();
-        var replacement = new Room();
+        var room = new CorridorRoom();
+        var north = new CorridorRoom();
+        var replacement = new CorridorRoom();
         room.AddNeighbor(Direction.North, north);
-        room.AddNeighbor(Direction.East, new Room());
+        room.AddNeighbor(Direction.East, new CorridorRoom());
         room.AddNeighbor(Direction.East, replacement);
         Assert.That(room.GetNeighbor(Direction.East), Is.SameAs(replacement));
         Assert.That(room.GetNeighbor(Direction.North), Is.SameAs(north));
@@ -50,8 +50,8 @@ public class RoomConnectionTests
     [Test]
     public void ChangingRoomMetadataDoesNotEraseItsConnections()
     {
-        var room = new Room();
-        var neighbor = new Room();
+        var room = new CorridorRoom();
+        var neighbor = new CorridorRoom();
         room.AddNeighbor(Direction.West, neighbor);
         room.SetPosition(new Vector2Int(-4, 7));
         room.SetRoomType(RoomType.TreasureRoom);
