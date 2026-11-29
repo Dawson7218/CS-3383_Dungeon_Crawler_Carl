@@ -207,12 +207,19 @@ MonoBehaviour:
   player: {fileID: 0}
   moveSpeed: 2
   detectionRange: 30
-  shootingRange: 5
-  spriteRenderer: {fileID: 0}
-  projectilePrefab: {fileID: 3671364288015868078, guid: 3a43c3c97def2428fb5582b466fec314, type: 3}
-  firePoint: {fileID: 1497133910826660013}
+  attackRange: 5
+  attackExitBuffer: 0.3
+  patrolRadius: 3
+  patrolSpeedMultiplier: 0.5
+  patrolPauseTime: 1.5
+  attackDamage: 10
   attackCooldown: 2
   maxHealth: 100
+  despawnDelay: 1.5
+  spriteRenderer: {fileID: 0}
+  spriteFacesRightByDefault: 1
+  projectilePrefab: {fileID: 3671364288015868078, guid: 3a43c3c97def2428fb5582b466fec314, type: 3}
+  firePoint: {fileID: 1497133910826660013}
 --- !u!1001 &5812449735075042096
 PrefabInstance:
   m_ObjectHideFlags: 0

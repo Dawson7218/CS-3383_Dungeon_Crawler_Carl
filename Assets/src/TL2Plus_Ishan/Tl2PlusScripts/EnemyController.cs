@@ -58,6 +58,9 @@ public class EnemyController : MonoBehaviour
     private float patrolDeadline;
     private Vector2 spawnPoint;
     private Vector2 patrolTarget;
+    private Vector3 startScale;
+    private Transform spriteTransform;
+    private Vector3 spriteStartScale;
     private bool defeatReported;
 
     public static event System.Action<Enemy> OnEnemyDefeated;
@@ -105,6 +108,15 @@ public class EnemyController : MonoBehaviour
 
         spawnPoint = rb.position;
         patrolTarget = spawnPoint;
+
+        startScale = transform.localScale;
+
+        // The sprite is often on a child object, remember its scale too.
+        if (spriteRenderer != null)
+        {
+            spriteTransform = spriteRenderer.transform;
+            spriteStartScale = spriteTransform.localScale;
+        }
     }
 
     protected virtual void Start()
@@ -121,6 +133,21 @@ public class EnemyController : MonoBehaviour
     private void FixedUpdate()
     {
         RunCycle();
+    }
+
+    // Some animation clips change the scale and don't set it back, which
+    // made the drone grow. LateUpdate runs after the Animator, so this
+    // puts the scale back every frame (on the enemy and on its sprite).
+    private void LateUpdate()
+    {
+        if (transform.localScale != startScale)
+            transform.localScale = startScale;
+
+        if (spriteTransform != null && spriteTransform != transform &&
+            spriteTransform.localScale != spriteStartScale)
+        {
+            spriteTransform.localScale = spriteStartScale;
+        }
     }
 
     // Template method. Not virtual on purpose so the order of the steps
