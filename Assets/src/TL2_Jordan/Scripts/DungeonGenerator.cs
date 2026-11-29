@@ -33,95 +33,76 @@ public class DungeonGenerator : MonoBehaviour
         Vector2Int.right
     };
 
+    private const int MaximumGenerationAttempts = 8;
+    private readonly RoomFactory roomFactory = new RoomFactory();
+    public int LastGenerationAttempts { get; private set; }
+
     public Room GenerateRun(int seed, int roomCount)
     {
         rooms.Clear();
         currentRoom = null;
-
-        System.Random random = new System.Random(seed);
+        LastGenerationAttempts = 0;
         roomCount = Mathf.Max(1, roomCount);
+        // Keep one PRNG for the whole request: retries advance the seeded state.
+        var random = new System.Random(seed);
+        for (int attempt = 1; attempt <= MaximumGenerationAttempts; attempt++)
+        {
+            LastGenerationAttempts = attempt;
+            List<Room> candidate = CreateCandidate(random, roomCount);
+            if (!RoomMapValidator.TryValidate(candidate, roomCount, out string reason))
+            {
+                Debug.LogWarning("Rejected dungeon candidate for seed " + seed +
+                    ", attempt " + attempt + ": " + reason, this);
+                continue;
+            }
+            // Publish only the validated candidate, after all layouts are complete.
+            foreach (Room room in candidate)
+                room.GenerateLayout();
+            rooms.AddRange(candidate);
+            foreach (Room room in rooms)
+                OnRoomGenerated?.Invoke(room);
+            currentRoom = rooms[0];
+            OnRoomChanged?.Invoke(currentRoom);
+            Debug.Log("Generated " + rooms.Count + " validated rooms.", this);
+            return currentRoom;
+        }
+        // A programming/configuration error must not publish an invalid map or loop forever.
+        throw new InvalidOperationException("Could not generate a valid dungeon for seed " + seed +
+            " after " + MaximumGenerationAttempts + " attempts.");
+    }
 
-
-        Vector2Int bossPosition;
-        Vector2Int bossApproachPosition;
-
-        List<Vector2Int> positions = GeneratePositions(
-            random,
-            roomCount,
-            out bossPosition,
-            out bossApproachPosition
-        );
-
-
-        // STEP 3: Create the appropriate room objects.
+    // Kept separate so alternative placement strategies use the same validation gate.
+    protected virtual List<Room> CreateCandidate(System.Random random, int roomCount)
+    {
+        List<Vector2Int> positions = GeneratePositions(random, roomCount,
+            out Vector2Int bossPosition, out Vector2Int bossApproachPosition);
+        var candidate = new List<Room>();
         int treasureCount = 0;
-
         foreach (Vector2Int position in positions)
         {
-            Room room;
-
+            RoomType type;
             if (position == bossPosition)
-            {
-                room = new BossRoom();
-                room.SetRoomType(RoomType.BossRoom);
-            }
+                type = RoomType.BossRoom;
             else if (position == Vector2Int.zero || position == bossApproachPosition)
+                type = RoomType.CorridorRoom;
+            else if (treasureCount < maxTreasureRooms && random.NextDouble() < treasureChance)
             {
-                // Give players a quiet warning room before the boss, without enemies or loot.
-                room = new CorridorRoom();
-                room.SetRoomType(RoomType.CorridorRoom);
-            }
-            else if (treasureCount < maxTreasureRooms &&
-                     random.NextDouble() < treasureChance)
-            {
-                room = new TreasureRoom();
-                room.SetRoomType(RoomType.TreasureRoom);
+                type = RoomType.TreasureRoom;
                 treasureCount++;
             }
             else if (random.NextDouble() < combatChance)
-            {
-                room = new CombatRoom();
-                room.SetRoomType(RoomType.CombatRoom);
-            }
+                type = RoomType.CombatRoom;
             else
-            {
-                room = new CorridorRoom();
-                room.SetRoomType(RoomType.CorridorRoom);
-            }
-
+                type = RoomType.CorridorRoom;
+            Room room = roomFactory.CreateRoom(type);
+            if (room == null)
+                return null;
             room.SetPosition(position);
-            rooms.Add(room);
+            candidate.Add(room);
         }
-
-        // STEP 4: Connect adjacent rooms.
-        ConnectRooms();
-
-        // STEP 5: Generate layouts.
-        foreach (Room room in rooms)
-        {
-            room.GenerateLayout();
-        }
-
-        // Notify listeners after all layouts are complete.
-        foreach (Room room in rooms)
-        {
-            OnRoomGenerated?.Invoke(room);
-        }
-
-        // STEP 6: Set the starting room.
-        currentRoom = rooms[0];
-        OnRoomChanged?.Invoke(currentRoom);
-
-        Debug.Log(
-            "Generated " + rooms.Count +
-            " rooms, including " + treasureCount +
-            " treasure rooms."
-        );
-
-        return currentRoom;
+        ConnectRooms(candidate);
+        return candidate;
     }
-
-
     private List<Vector2Int> GeneratePositions(
         System.Random random, int roomCount, out Vector2Int bossPosition,
         out Vector2Int bossApproachPosition)
@@ -197,14 +178,18 @@ public class DungeonGenerator : MonoBehaviour
         }
     }
 
-    private void ConnectRooms()
+    private void ConnectRooms(List<Room> candidate)
     {
         var roomMap = new Dictionary<Vector2Int, Room>();
-        foreach (Room room in rooms)
+        foreach (Room room in candidate)
         foreach (Vector2Int cell in room.GetOccupiedCells())
+        {
+            // Let the validator reject overlaps instead of throwing while linking.
+            if (roomMap.ContainsKey(cell)) return;
             roomMap.Add(cell, room);
+        }
 
-        foreach (Room room in rooms)
+        foreach (Room room in candidate)
         foreach (Vector2Int cell in room.GetOccupiedCells())
         {
             ConnectNeighbor(room, cell, Vector2Int.up, Direction.North, roomMap);
@@ -251,8 +236,16 @@ public class DungeonGenerator : MonoBehaviour
         if (neighbor == null)
             return false;
 
+        if (!rooms.Contains(neighbor) || !RoomMapValidator.IsValidConnection(currentRoom, dir, neighbor))
+        {
+            Debug.LogWarning("Rejected invalid transition from " + currentRoom.GetPosition() +
+                " toward " + dir + " to " + neighbor.GetPosition() + ".", this);
+            return false;
+        }
+        if (!TrySetCurrentRoom(neighbor))
+            return false;
         nextRoom = neighbor;
-        return TrySetCurrentRoom(neighbor);
+        return true;
     }
 
     public List<Room> GetAllRooms()

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
 public class DungeonGenerationTests
@@ -96,7 +97,65 @@ public class DungeonGenerationTests
     {
         return string.Join("|", rooms.OrderBy(room => room.GetPosition().x)
             .ThenBy(room => room.GetPosition().y)
-            .Select(room => room.GetPosition() + ":" + room.getRoomType()));
+            .Select(room => room.GetPosition() + ":" + room.getRoomType() + ":" +
+                string.Join(",", Directions.Select(direction => direction + "=" +
+                    (room.GetNeighbor(direction)?.GetPosition().ToString() ?? "null")))));
+    }
+
+    [Test]
+    public void ChampionAcceptanceChecksOneThousandMapsAndOneHundredDeterminismAndTransitionRuns()
+    {
+        for (int seed = 0; seed < 1000; seed++)
+        {
+            List<Room> generated = Generate(20, seed);
+            Assert.That(RoomMapValidator.TryValidate(generated, 20, out string reason), Is.True, reason);
+            Assert.That(DistancesFrom(generator.GetCurrentRoom()).Count, Is.EqualTo(20));
+            Assert.That(generator.LastGenerationAttempts, Is.EqualTo(1));
+            if (seed >= 100) continue;
+            string signature = LayoutSignature(generated);
+            Assert.That(LayoutSignature(Generate(20, seed)), Is.EqualTo(signature));
+            foreach (Room room in generator.GetAllRooms())
+            foreach (Direction direction in Directions)
+            {
+                generator.TrySetCurrentRoom(room);
+                Room expected = room.GetNeighbor(direction);
+                bool success = generator.TryTransition(direction, out Room next);
+                Assert.That(success, Is.EqualTo(expected != null));
+                Assert.That(next, Is.SameAs(expected));
+                Assert.That(generator.GetCurrentRoom(), Is.SameAs(expected ?? room));
+            }
+        }
+    }
+
+    [Test]
+    public void OutsideRunNeighborIsRejectedWithNullOutputAndNoStateChange()
+    {
+        Generate();
+        Room start = generator.GetCurrentRoom();
+        Room outside = new RoomFactory().CreateRoom(RoomType.CorridorRoom);
+        outside.SetPosition(Vector2Int.right);
+        start.AddNeighbor(Direction.East, outside);
+        outside.AddNeighbor(Direction.West, start);
+        int events = 0;
+        generator.OnRoomChanged += room => events++;
+        LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("Rejected invalid transition"));
+        Assert.That(generator.TryTransition(Direction.East, out Room next), Is.False);
+        Assert.That(next, Is.Null);
+        Assert.That(generator.GetCurrentRoom(), Is.SameAs(start));
+        Assert.That(events, Is.Zero);
+        Assert.That(start.GetNeighbor(Direction.East), Is.SameAs(outside));
+    }
+
+    [Test]
+    public void NonadjacentRoomInSameRunIsAlsoRejected()
+    {
+        Room boss = Boss(Generate());
+        Room start = generator.GetCurrentRoom();
+        start.AddNeighbor(Direction.East, boss);
+        LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("Rejected invalid transition"));
+        Assert.That(generator.TryTransition(Direction.East, out Room next), Is.False);
+        Assert.That(next, Is.Null);
+        Assert.That(generator.GetCurrentRoom(), Is.SameAs(start));
     }
 
     [Test]
