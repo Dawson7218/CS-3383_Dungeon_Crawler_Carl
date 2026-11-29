@@ -1,0 +1,384 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="47" result="Passed" total="47" passed="47" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.2361103">
+  <test-suite type="TestSuite" id="1000" name="CS-3383_Dungeon_Crawler_Carl" fullname="CS-3383_Dungeon_Crawler_Carl" runstate="Runnable" testcasecount="47" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.236110" total="47" passed="47" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1051" name="TL2_Jordan_EditModeTests.dll" fullname="C:/Users/Jorda/CS-3383_Dungeon_Crawler_Carl/CS-3383_Dungeon_Crawler_Carl/Library/ScriptAssemblies/TL2_Jordan_EditModeTests.dll" runstate="Runnable" testcasecount="47" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.227133" total="47" passed="47" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="37524" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1001" name="DungeonGenerationTests" fullname="DungeonGenerationTests" classname="DungeonGenerationTests" runstate="Runnable" testcasecount="35" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.143310" total="35" passed="35" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1019" name="AllOccupiedAdjacentCellsAreConnectedAndEmptyCellsAreNot" fullname="DungeonGenerationTests.AllOccupiedAdjacentCellsAreConnectedAndEmptyCellsAreNot" methodname="AllOccupiedAdjacentCellsAreConnectedAndEmptyCellsAreNot" classname="DungeonGenerationTests" runstate="Runnable" seed="1339365502" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.029770" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 50 rooms, including 2 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1002" name="BeforeGenerationThereIsNoCurrentRoom" fullname="DungeonGenerationTests.BeforeGenerationThereIsNoCurrentRoom" methodname="BeforeGenerationThereIsNoCurrentRoom" classname="DungeonGenerationTests" runstate="Runnable" seed="384296725" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.001991" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1034" name="BlockedTransitionDoesNotChangeRoomOrRaiseAnEvent" fullname="DungeonGenerationTests.BlockedTransitionDoesNotChangeRoomOrRaiseAnEvent" methodname="BlockedTransitionDoesNotChangeRoomOrRaiseAnEvent" classname="DungeonGenerationTests" runstate="Runnable" seed="2100101704" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.007799" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 20 rooms, including 0 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1013" name="BossMeetsTheDefaultShortestPathDistance" fullname="DungeonGenerationTests.BossMeetsTheDefaultShortestPathDistance" methodname="BossMeetsTheDefaultShortestPathDistance" classname="DungeonGenerationTests" runstate="Runnable" seed="770917203" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.005397" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 20 rooms, including 0 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1012" name="BossRoomHasExactlyOneEntrance" fullname="DungeonGenerationTests.BossRoomHasExactlyOneEntrance" methodname="BossRoomHasExactlyOneEntrance" classname="DungeonGenerationTests" runstate="Runnable" seed="175484204" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.002011" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 80 rooms, including 2 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1014" name="ConfiguredBossDistanceIsHonored" fullname="DungeonGenerationTests.ConfiguredBossDistanceIsHonored" methodname="ConfiguredBossDistanceIsHonored" classname="DungeonGenerationTests" runstate="Runnable" seed="744733034" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.004742" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 40 rooms, including 2 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1018" name="ConnectionsLeadToTheCorrectAdjacentGridCell" fullname="DungeonGenerationTests.ConnectionsLeadToTheCorrectAdjacentGridCell" methodname="ConnectionsLeadToTheCorrectAdjacentGridCell" classname="DungeonGenerationTests" runstate="Runnable" seed="647872817" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.007913" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 50 rooms, including 2 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1022" name="DifferentSeedsCanProduceDifferentLayouts" fullname="DungeonGenerationTests.DifferentSeedsCanProduceDifferentLayouts" methodname="DifferentSeedsCanProduceDifferentLayouts" classname="DungeonGenerationTests" runstate="Runnable" seed="222175346" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.011170" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 40 rooms, including 2 treasure rooms.
+Generated 40 rooms, including 2 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1011" name="DungeonContainsExactlyOneBossRoom" fullname="DungeonGenerationTests.DungeonContainsExactlyOneBossRoom" methodname="DungeonContainsExactlyOneBossRoom" classname="DungeonGenerationTests" runstate="Runnable" seed="2049405843" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.002821" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 50 rooms, including 2 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1017" name="EveryConnectionHasAReciprocalConnection" fullname="DungeonGenerationTests.EveryConnectionHasAReciprocalConnection" methodname="EveryConnectionHasAReciprocalConnection" classname="DungeonGenerationTests" runstate="Runnable" seed="1240404919" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.003285" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 50 rooms, including 2 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1010" name="EveryRoomIsReachableFromTheStart" fullname="DungeonGenerationTests.EveryRoomIsReachableFromTheStart" methodname="EveryRoomIsReachableFromTheStart" classname="DungeonGenerationTests" runstate="Runnable" seed="189268666" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.005783" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 80 rooms, including 2 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1009" name="GeneratedRoomsNeverShareAGridPosition" fullname="DungeonGenerationTests.GeneratedRoomsNeverShareAGridPosition" methodname="GeneratedRoomsNeverShareAGridPosition" classname="DungeonGenerationTests" runstate="Runnable" seed="1159040595" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.005357" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 80 rooms, including 2 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1032" name="GenerationSubscribersSeeTheFullyConnectedMap" fullname="DungeonGenerationTests.GenerationSubscribersSeeTheFullyConnectedMap" methodname="GenerationSubscribersSeeTheFullyConnectedMap" classname="DungeonGenerationTests" runstate="Runnable" seed="1791152334" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.001605" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 20 rooms, including 0 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1027" name="GuaranteedCombatFillsEligibleNonSpecialRooms" fullname="DungeonGenerationTests.GuaranteedCombatFillsEligibleNonSpecialRooms" methodname="GuaranteedCombatFillsEligibleNonSpecialRooms" classname="DungeonGenerationTests" runstate="Runnable" seed="1513158661" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.001064" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 12 rooms, including 0 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1026" name="GuaranteedTreasureCannotReplaceStartOrBoss" fullname="DungeonGenerationTests.GuaranteedTreasureCannotReplaceStartOrBoss" methodname="GuaranteedTreasureCannotReplaceStartOrBoss" classname="DungeonGenerationTests" runstate="Runnable" seed="1207860499" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.001180" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 12 rooms, including 10 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1029" name="LogicalRoomTypeMatchesItsConcreteSubclass" fullname="DungeonGenerationTests.LogicalRoomTypeMatchesItsConcreteSubclass" methodname="LogicalRoomTypeMatchesItsConcreteSubclass" classname="DungeonGenerationTests" runstate="Runnable" seed="1067575513" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.001022" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 50 rooms, including 2 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1008" name="MultiRoomRunStartsInACorridor" fullname="DungeonGenerationTests.MultiRoomRunStartsInACorridor" methodname="MultiRoomRunStartsInACorridor" classname="DungeonGenerationTests" runstate="Runnable" seed="2025370330" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.000937" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 20 rooms, including 0 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1006" name="NegativeRequestedRoomsProducesOneValidRoom" fullname="DungeonGenerationTests.NegativeRequestedRoomsProducesOneValidRoom" methodname="NegativeRequestedRoomsProducesOneValidRoom" classname="DungeonGenerationTests" runstate="Runnable" seed="1267907032" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.000862" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 1 rooms, including 0 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1030" name="RegenerationReplacesOldRoomsInsteadOfAccumulatingThem" fullname="DungeonGenerationTests.RegenerationReplacesOldRoomsInsteadOfAccumulatingThem" methodname="RegenerationReplacesOldRoomsInsteadOfAccumulatingThem" classname="DungeonGenerationTests" runstate="Runnable" seed="1507101982" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.005049" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 30 rooms, including 2 treasure rooms.
+Generated 7 rooms, including 0 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1004" name="RequestedRoomCountIsPreservedForSmallAndLargeRuns" fullname="DungeonGenerationTests.RequestedRoomCountIsPreservedForSmallAndLargeRuns" methodname="RequestedRoomCountIsPreservedForSmallAndLargeRuns" classname="DungeonGenerationTests" runstate="Runnable" seed="530148189" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.005429" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 1 rooms, including 0 treasure rooms.
+Generated 2 rooms, including 0 treasure rooms.
+Generated 5 rooms, including 2 treasure rooms.
+Generated 12 rooms, including 2 treasure rooms.
+Generated 20 rooms, including 0 treasure rooms.
+Generated 80 rooms, including 2 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1031" name="RoomGeneratedEventReportsEveryRoomExactlyOnce" fullname="DungeonGenerationTests.RoomGeneratedEventReportsEveryRoomExactlyOnce" methodname="RoomGeneratedEventReportsEveryRoomExactlyOnce" classname="DungeonGenerationTests" runstate="Runnable" seed="1617267058" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.001775" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 20 rooms, including 0 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1020" name="SameSeedReproducesPositionsAndRoomTypes" fullname="DungeonGenerationTests.SameSeedReproducesPositionsAndRoomTypes" methodname="SameSeedReproducesPositionsAndRoomTypes" classname="DungeonGenerationTests" runstate="Runnable" seed="67711190" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.001571" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 40 rooms, including 2 treasure rooms.
+Generated 40 rooms, including 2 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1016" name="SingleRoomDungeonIsABossWithoutEntrances" fullname="DungeonGenerationTests.SingleRoomDungeonIsABossWithoutEntrances" methodname="SingleRoomDungeonIsABossWithoutEntrances" classname="DungeonGenerationTests" runstate="Runnable" seed="2403445" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.001023" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 1 rooms, including 0 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1015" name="SmallDungeonClampsImpossibleBossDistance" fullname="DungeonGenerationTests.SmallDungeonClampsImpossibleBossDistance" methodname="SmallDungeonClampsImpossibleBossDistance" classname="DungeonGenerationTests" runstate="Runnable" seed="322870659" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.000842" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 3 rooms, including 1 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1033" name="StartingRoomEventFollowsAllGenerationEvents" fullname="DungeonGenerationTests.StartingRoomEventFollowsAllGenerationEvents" methodname="StartingRoomEventFollowsAllGenerationEvents" classname="DungeonGenerationTests" runstate="Runnable" seed="606698591" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.000954" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 20 rooms, including 0 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1007" name="StartingRoomIsAtTheGridOrigin" fullname="DungeonGenerationTests.StartingRoomIsAtTheGridOrigin" methodname="StartingRoomIsAtTheGridOrigin" classname="DungeonGenerationTests" runstate="Runnable" seed="1235902012" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.000741" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 20 rooms, including 0 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1003" name="TransitionBeforeGenerationFailsWithoutADestination" fullname="DungeonGenerationTests.TransitionBeforeGenerationFailsWithoutADestination" methodname="TransitionBeforeGenerationFailsWithoutADestination" classname="DungeonGenerationTests" runstate="Runnable" seed="2074255920" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.000279" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1036" name="TransitionThroughTheOppositeDoorReturnsToStart" fullname="DungeonGenerationTests.TransitionThroughTheOppositeDoorReturnsToStart" methodname="TransitionThroughTheOppositeDoorReturnsToStart" classname="DungeonGenerationTests" runstate="Runnable" seed="728491635" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.000781" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 20 rooms, including 0 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1025" name="TreasureRoomsNeverExceedTheirConfiguredLimit" fullname="DungeonGenerationTests.TreasureRoomsNeverExceedTheirConfiguredLimit" methodname="TreasureRoomsNeverExceedTheirConfiguredLimit" classname="DungeonGenerationTests" runstate="Runnable" seed="1762804003" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.000747" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 50 rooms, including 3 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1021" name="UnityRandomActivityDoesNotChangeASeededMap" fullname="DungeonGenerationTests.UnityRandomActivityDoesNotChangeASeededMap" methodname="UnityRandomActivityDoesNotChangeASeededMap" classname="DungeonGenerationTests" runstate="Runnable" seed="628258822" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.001458" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 40 rooms, including 2 treasure rooms.
+Generated 40 rooms, including 2 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1035" name="ValidTransitionNotifiesOnceWithTheDestination" fullname="DungeonGenerationTests.ValidTransitionNotifiesOnceWithTheDestination" methodname="ValidTransitionNotifiesOnceWithTheDestination" classname="DungeonGenerationTests" runstate="Runnable" seed="1988214389" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.001424" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 20 rooms, including 0 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1028" name="ZeroCombatAndTreasureChancesLeaveCorridorsAndBoss" fullname="DungeonGenerationTests.ZeroCombatAndTreasureChancesLeaveCorridorsAndBoss" methodname="ZeroCombatAndTreasureChancesLeaveCorridorsAndBoss" classname="DungeonGenerationTests" runstate="Runnable" seed="1770266590" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.000747" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 12 rooms, including 0 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1005" name="ZeroRequestedRoomsProducesOneValidRoom" fullname="DungeonGenerationTests.ZeroRequestedRoomsProducesOneValidRoom" methodname="ZeroRequestedRoomsProducesOneValidRoom" classname="DungeonGenerationTests" runstate="Runnable" seed="2020575999" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.001992" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 1 rooms, including 0 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1023" name="ZeroTreasureChanceProducesNoTreasureRooms" fullname="DungeonGenerationTests.ZeroTreasureChanceProducesNoTreasureRooms" methodname="ZeroTreasureChanceProducesNoTreasureRooms" classname="DungeonGenerationTests" runstate="Runnable" seed="84964106" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.000899" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 50 rooms, including 0 treasure rooms.
+]]></output>
+        </test-case>
+        <test-case id="1024" name="ZeroTreasureLimitOverridesGuaranteedTreasureChance" fullname="DungeonGenerationTests.ZeroTreasureLimitOverridesGuaranteedTreasureChance" methodname="ZeroTreasureLimitOverridesGuaranteedTreasureChance" classname="DungeonGenerationTests" runstate="Runnable" seed="735896917" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.000752" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Generated 50 rooms, including 0 treasure rooms.
+]]></output>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1037" name="RoomConnectionTests" fullname="RoomConnectionTests" classname="RoomConnectionTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.002615" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1039" name="AddingOneNeighborDoesNotConnectOtherDirections" fullname="RoomConnectionTests.AddingOneNeighborDoesNotConnectOtherDirections" methodname="AddingOneNeighborDoesNotConnectOtherDirections" classname="RoomConnectionTests" runstate="Runnable" seed="931411278" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.000408" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1042" name="ChangingRoomMetadataDoesNotEraseItsConnections" fullname="RoomConnectionTests.ChangingRoomMetadataDoesNotEraseItsConnections" methodname="ChangingRoomMetadataDoesNotEraseItsConnections" classname="RoomConnectionTests" runstate="Runnable" seed="314283686" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.000335" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1038" name="MissingNeighborReturnsNullAndIsNotReportedAsConnected" fullname="RoomConnectionTests.MissingNeighborReturnsNullAndIsNotReportedAsConnected" methodname="MissingNeighborReturnsNullAndIsNotReportedAsConnected" classname="RoomConnectionTests" runstate="Runnable" seed="808411223" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.000158" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1041" name="ReplacingANeighborPreservesTheOtherConnections" fullname="RoomConnectionTests.ReplacingANeighborPreservesTheOtherConnections" methodname="ReplacingANeighborPreservesTheOtherConnections" classname="RoomConnectionTests" runstate="Runnable" seed="1977576869" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.000186" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1040" name="SeparateRoomsDoNotShareTheirNeighborCollections" fullname="RoomConnectionTests.SeparateRoomsDoNotShareTheirNeighborCollections" methodname="SeparateRoomsDoNotShareTheirNeighborCollections" classname="RoomConnectionTests" runstate="Runnable" seed="1030586548" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.000165" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1043" name="RoomDoorwayTests" fullname="RoomDoorwayTests" classname="RoomDoorwayTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.078748" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1050" name="BaseRoomContainsFourSolidDoorwayBlockers" fullname="RoomDoorwayTests.BaseRoomContainsFourSolidDoorwayBlockers" methodname="BaseRoomContainsFourSolidDoorwayBlockers" classname="RoomDoorwayTests" runstate="Runnable" seed="1701867799" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.014612" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1045" name="EachConnectionOpensOnlyItsMatchingDoorway" fullname="RoomDoorwayTests.EachConnectionOpensOnlyItsMatchingDoorway" methodname="EachConnectionOpensOnlyItsMatchingDoorway" classname="RoomDoorwayTests" runstate="Runnable" seed="958059692" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.002435" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1046" name="FourWayJunctionDisablesAllDoorwayWallsAndTheirCollisions" fullname="RoomDoorwayTests.FourWayJunctionDisablesAllDoorwayWallsAndTheirCollisions" methodname="FourWayJunctionDisablesAllDoorwayWallsAndTheirCollisions" classname="RoomDoorwayTests" runstate="Runnable" seed="565897226" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.001057" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1048" name="NullRoomDoesNotChangeExistingDoorwayStates" fullname="RoomDoorwayTests.NullRoomDoesNotChangeExistingDoorwayStates" methodname="NullRoomDoesNotChangeExistingDoorwayStates" classname="RoomDoorwayTests" runstate="Runnable" seed="1660418265" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.000721" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1049" name="ProductionRoomVariantsHaveTheCorrectLogicalTypes" fullname="RoomDoorwayTests.ProductionRoomVariantsHaveTheCorrectLogicalTypes" methodname="ProductionRoomVariantsHaveTheCorrectLogicalTypes" classname="RoomDoorwayTests" runstate="Runnable" seed="1343275955" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.055864" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1047" name="ReconfigurationClosesPreviouslyOpenDoors" fullname="RoomDoorwayTests.ReconfigurationClosesPreviouslyOpenDoors" methodname="ReconfigurationClosesPreviouslyOpenDoors" classname="RoomDoorwayTests" runstate="Runnable" seed="1913755011" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.000808" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1044" name="RoomWithoutNeighborsClosesAllFourDoorways" fullname="RoomDoorwayTests.RoomWithoutNeighborsClosesAllFourDoorways" methodname="RoomWithoutNeighborsClosesAllFourDoorways" classname="RoomDoorwayTests" runstate="Runnable" seed="2076945963" result="Passed" start-time="2026-11-29 17:05:10Z" end-time="2026-11-29 17:05:10Z" duration="0.001449" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:\Users\Jorda\CS-3383_Dungeon_Crawler_Carl\CS-3383_Dungeon_Crawler_Carl\docs\TL2_Jordan\RoomClear-EditModeRegression.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

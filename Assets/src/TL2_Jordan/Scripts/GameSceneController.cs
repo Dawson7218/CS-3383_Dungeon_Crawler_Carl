@@ -27,6 +27,8 @@ public class GameSceneController : MonoBehaviour
     private Room currentRoom;
     private Item currentItem;
     private Rigidbody2D playerBody;
+    private readonly HashSet<CombatRoomEncounter> pendingCombatRewards =
+        new HashSet<CombatRoomEncounter>();
 
     private readonly Vector2 itemPosition =
         new Vector2(100f, 250f);
@@ -108,6 +110,7 @@ public class GameSceneController : MonoBehaviour
         if (roomVisualizer != null)
         {
             roomVisualizer.OnRoomCreated += HandleRoomCreated;
+            roomVisualizer.OnDungeonCleared += ClearCombatRewardSubscriptions;
             roomVisualizer.BuildDungeon(
                 generator.GetAllRooms()
             );
@@ -200,7 +203,12 @@ public class GameSceneController : MonoBehaviour
     private void OnDestroy()
     {
         if (roomVisualizer != null)
+        {
             roomVisualizer.OnRoomCreated -= HandleRoomCreated;
+            roomVisualizer.OnDungeonCleared -= ClearCombatRewardSubscriptions;
+        }
+
+        ClearCombatRewardSubscriptions();
 
         if (generator != null)
         {
@@ -211,10 +219,46 @@ public class GameSceneController : MonoBehaviour
 
     private void HandleRoomCreated(Room room, GameObject roomObject)
     {
-        // Only treasure rooms receive a creation-time drop for now.
+        if (room.getRoomType() == RoomType.CombatRoom)
+        {
+            CombatRoomEncounter encounter = roomObject.GetComponent<CombatRoomEncounter>();
+            if (encounter != null && !encounter.IsCleared && pendingCombatRewards.Add(encounter))
+                encounter.OnRoomCleared += HandleCombatRoomCleared;
+            return;
+        }
+
+        // Treasure rooms receive their loot immediately; combat rooms must be cleared.
         if (room.getRoomType() != RoomType.TreasureRoom)
             return;
 
+        int itemCount = Random.value < secondItemChance ? 2 : 1;
+        GenerateRoomLoot(room.getRoomType(), roomObject, itemCount, true);
+    }
+
+    private void HandleCombatRoomCleared(CombatRoomEncounter encounter)
+    {
+        if (encounter == null || !encounter.IsCleared || !pendingCombatRewards.Remove(encounter))
+            return;
+
+        // Consume this room's reward attempt even if its loot-table roll drops nothing.
+        encounter.OnRoomCleared -= HandleCombatRoomCleared;
+        GenerateRoomLoot(RoomType.CombatRoom, encounter.gameObject, 1, false);
+        Debug.Log("Combat room reward rolled: " + encounter.name, encounter);
+    }
+
+    private void ClearCombatRewardSubscriptions()
+    {
+        foreach (CombatRoomEncounter encounter in pendingCombatRewards)
+        {
+            if (encounter != null)
+                encounter.OnRoomCleared -= HandleCombatRoomCleared;
+        }
+        pendingCombatRewards.Clear();
+    }
+
+    private void GenerateRoomLoot(RoomType roomType, GameObject roomObject,
+        int itemCount, bool randomizePosition)
+    {
         if (lootSystem == null)
         {
             Debug.LogWarning(
@@ -230,15 +274,18 @@ public class GameSceneController : MonoBehaviour
             FindObjectsByType<InWorldItem>(FindObjectsInactive.Include)
         );
 
-        int itemCount = Random.value < secondItemChance ? 2 : 1;
         for (int i = 0; i < itemCount; i++)
         {
-            Vector3 position = roomObject.transform.position + new Vector3(
-                Random.Range(-Mathf.Abs(lootSpawnHalfExtents.x), Mathf.Abs(lootSpawnHalfExtents.x)),
-                Random.Range(-Mathf.Abs(lootSpawnHalfExtents.y), Mathf.Abs(lootSpawnHalfExtents.y)),
-                0f
-            );
-            lootSystem.GenerateLootAt(room.getRoomType(), new Vector2(position.x, position.y));
+            Vector3 position = roomObject.transform.position;
+            if (randomizePosition)
+            {
+                position += new Vector3(
+                    Random.Range(-Mathf.Abs(lootSpawnHalfExtents.x), Mathf.Abs(lootSpawnHalfExtents.x)),
+                    Random.Range(-Mathf.Abs(lootSpawnHalfExtents.y), Mathf.Abs(lootSpawnHalfExtents.y)),
+                    0f
+                );
+            }
+            lootSystem.GenerateLootAt(roomType, new Vector2(position.x, position.y));
         }
 
         foreach (InWorldItem drop in FindObjectsByType<InWorldItem>(FindObjectsInactive.Include))

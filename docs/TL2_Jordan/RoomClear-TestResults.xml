@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="12" result="Passed" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-29 17:04:27Z" end-time="2026-11-29 17:04:27Z" duration="0.1119392">
+  <test-suite type="TestSuite" id="1215" name="CS-3383_Dungeon_Crawler_Carl" fullname="CS-3383_Dungeon_Crawler_Carl" runstate="Runnable" testcasecount="176" result="Passed" start-time="2026-11-29 17:04:27Z" end-time="2026-11-29 17:04:27Z" duration="0.111939" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1161" name="TL1_Jordan_Tests.dll" fullname="C:/Users/Jorda/CS-3383_Dungeon_Crawler_Carl/CS-3383_Dungeon_Crawler_Carl/Library/ScriptAssemblies/TL1_Jordan_Tests.dll" runstate="Runnable" testcasecount="38" result="Passed" start-time="2026-11-29 17:04:27Z" end-time="2026-11-29 17:04:27Z" duration="0.100789" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="36096" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestFixture" id="1130" name="RoomClearTests" fullname="RoomClearTests" classname="RoomClearTests" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-11-29 17:04:27Z" end-time="2026-11-29 17:04:27Z" duration="0.098651" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1138" name="BlockedSpawnWithNoEnemiesDoesNotAwardAClear" fullname="RoomClearTests.BlockedSpawnWithNoEnemiesDoesNotAwardAClear" methodname="BlockedSpawnWithNoEnemiesDoesNotAwardAClear" classname="RoomClearTests" runstate="Runnable" seed="877656502" result="Passed" start-time="2026-11-29 17:04:27Z" end-time="2026-11-29 17:04:27Z" duration="0.039112" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Combat encounter in FirstRoom: spawned 0 enemies.
+Not enough clear positions for all requested enemies in FirstRoom.
+]]></output>
+        </test-case>
+        <test-case id="1135" name="ClearEventDoesNotRepeatOnLaterFrames" fullname="RoomClearTests.ClearEventDoesNotRepeatOnLaterFrames" methodname="ClearEventDoesNotRepeatOnLaterFrames" classname="RoomClearTests" runstate="Runnable" seed="1398209053" result="Passed" start-time="2026-11-29 17:04:27Z" end-time="2026-11-29 17:04:27Z" duration="0.012860" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Combat encounter in FirstRoom: spawned 3 enemies.
+Enemy HP: 0
+Dead: no more actions
+Enemy HP: 0
+Dead: no more actions
+Enemy HP: 0
+Dead: no more actions
+Combat room cleared: FirstRoom
+]]></output>
+        </test-case>
+        <test-case id="1141" name="DeactivatingARoomForCleanupDoesNotRaiseAClearEvent" fullname="RoomClearTests.DeactivatingARoomForCleanupDoesNotRaiseAClearEvent" methodname="DeactivatingARoomForCleanupDoesNotRaiseAClearEvent" classname="RoomClearTests" runstate="Runnable" seed="706725580" result="Passed" start-time="2026-11-29 17:04:27Z" end-time="2026-11-29 17:04:27Z" duration="0.002041" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Combat encounter in FirstRoom: spawned 3 enemies.
+]]></output>
+        </test-case>
+        <test-case id="1140" name="DefeatedEnemiesCanDespawnBeforeTheNextRoomCheck" fullname="RoomClearTests.DefeatedEnemiesCanDespawnBeforeTheNextRoomCheck" methodname="DefeatedEnemiesCanDespawnBeforeTheNextRoomCheck" classname="RoomClearTests" runstate="Runnable" seed="1123683654" result="Passed" start-time="2026-11-29 17:04:27Z" end-time="2026-11-29 17:04:27Z" duration="0.003460" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Combat encounter in FirstRoom: spawned 3 enemies.
+Enemy HP: 0
+Dead: no more actions
+Enemy HP: 0
+Dead: no more actions
+Enemy HP: 0
+Dead: no more actions
+Combat room cleared: FirstRoom
+]]></output>
+        </test-case>
+        <test-case id="1133" name="DefeatingOnlySomeEnemiesDoesNotClearTheRoom" fullname="RoomClearTests.DefeatingOnlySomeEnemiesDoesNotClearTheRoom" methodname="DefeatingOnlySomeEnemiesDoesNotClearTheRoom" classname="RoomClearTests" runstate="Runnable" seed="1096651388" result="Passed" start-time="2026-11-29 17:04:27Z" end-time="2026-11-29 17:04:27Z" duration="0.001933" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Combat encounter in FirstRoom: spawned 3 enemies.
+Enemy HP: 0
+Dead: no more actions
+]]></output>
+        </test-case>
+        <test-case id="1137" name="DefeatsInAnotherRoomDoNotClearThisRoom" fullname="RoomClearTests.DefeatsInAnotherRoomDoNotClearThisRoom" methodname="DefeatsInAnotherRoomDoNotClearThisRoom" classname="RoomClearTests" runstate="Runnable" seed="895254770" result="Passed" start-time="2026-11-29 17:04:27Z" end-time="2026-11-29 17:04:27Z" duration="0.004161" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Combat encounter in FirstRoom: spawned 3 enemies.
+Combat encounter in OtherRoom: spawned 3 enemies.
+Enemy HP: 0
+Dead: no more actions
+Enemy HP: 0
+Dead: no more actions
+Enemy HP: 0
+Dead: no more actions
+Combat room cleared: OtherRoom
+]]></output>
+        </test-case>
+        <test-case id="1134" name="LastDefeatClearsTheRoomWhileCorpsesAreStillVisible" fullname="RoomClearTests.LastDefeatClearsTheRoomWhileCorpsesAreStillVisible" methodname="LastDefeatClearsTheRoomWhileCorpsesAreStillVisible" classname="RoomClearTests" runstate="Runnable" seed="963936544" result="Passed" start-time="2026-11-29 17:04:27Z" end-time="2026-11-29 17:04:27Z" duration="0.003369" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Combat encounter in FirstRoom: spawned 3 enemies.
+Enemy HP: 0
+Dead: no more actions
+Enemy HP: 0
+Dead: no more actions
+Enemy HP: 0
+Dead: no more actions
+Combat room cleared: FirstRoom
+]]></output>
+        </test-case>
+        <test-case id="1132" name="LivingEnemiesKeepTheRoomUncleared" fullname="RoomClearTests.LivingEnemiesKeepTheRoomUncleared" methodname="LivingEnemiesKeepTheRoomUncleared" classname="RoomClearTests" runstate="Runnable" seed="1486774930" result="Passed" start-time="2026-11-29 17:04:27Z" end-time="2026-11-29 17:04:27Z" duration="0.002181" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Combat encounter in FirstRoom: spawned 3 enemies.
+]]></output>
+        </test-case>
+        <test-case id="1139" name="MissingPlayerDoesNotSpawnOrClearAnEncounter" fullname="RoomClearTests.MissingPlayerDoesNotSpawnOrClearAnEncounter" methodname="MissingPlayerDoesNotSpawnOrClearAnEncounter" classname="RoomClearTests" runstate="Runnable" seed="1017599698" result="Passed" start-time="2026-11-29 17:04:27Z" end-time="2026-11-29 17:04:27Z" duration="0.002372" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1142" name="NewRoomDoesNotInheritAnotherRoomsClearedState" fullname="RoomClearTests.NewRoomDoesNotInheritAnotherRoomsClearedState" methodname="NewRoomDoesNotInheritAnotherRoomsClearedState" classname="RoomClearTests" runstate="Runnable" seed="604970391" result="Passed" start-time="2026-11-29 17:04:27Z" end-time="2026-11-29 17:04:27Z" duration="0.008097" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Combat encounter in FirstRoom: spawned 3 enemies.
+Enemy HP: 0
+Dead: no more actions
+Enemy HP: 0
+Dead: no more actions
+Enemy HP: 0
+Dead: no more actions
+Combat room cleared: FirstRoom
+Combat encounter in NewRoom: spawned 3 enemies.
+]]></output>
+        </test-case>
+        <test-case id="1136" name="ReturningToAClearedRoomDoesNotRespawnOrClearAgain" fullname="RoomClearTests.ReturningToAClearedRoomDoesNotRespawnOrClearAgain" methodname="ReturningToAClearedRoomDoesNotRespawnOrClearAgain" classname="RoomClearTests" runstate="Runnable" seed="1699666257" result="Passed" start-time="2026-11-29 17:04:27Z" end-time="2026-11-29 17:04:27Z" duration="0.003869" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Combat encounter in FirstRoom: spawned 3 enemies.
+Enemy HP: 0
+Dead: no more actions
+Enemy HP: 0
+Dead: no more actions
+Enemy HP: 0
+Dead: no more actions
+Combat room cleared: FirstRoom
+]]></output>
+        </test-case>
+        <test-case id="1131" name="UnenteredRoomDoesNotClearItself" fullname="RoomClearTests.UnenteredRoomDoesNotClearItself" methodname="UnenteredRoomDoesNotClearItself" classname="RoomClearTests" runstate="Runnable" seed="1015435220" result="Passed" start-time="2026-11-29 17:04:27Z" end-time="2026-11-29 17:04:27Z" duration="0.001321" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:\Users\Jorda\CS-3383_Dungeon_Crawler_Carl\CS-3383_Dungeon_Crawler_Carl\docs\TL2_Jordan\RoomClear-TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

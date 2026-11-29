@@ -5,6 +5,7 @@ using UnityEngine;
 public class DungeonRoomVisualizer : MonoBehaviour
 {
     public event System.Action<Room, GameObject> OnRoomCreated;
+    public event System.Action OnDungeonCleared;
 
     [Header("Room Prefabs")]
     [SerializeField] private GameObject combatRoomPrefab;
@@ -154,6 +155,7 @@ public class DungeonRoomVisualizer : MonoBehaviour
 
     public void ClearDungeon()
     {
+        OnDungeonCleared?.Invoke();
         foreach (GameObject roomObject in roomObjects.Values)
         {
             if (roomObject != null)

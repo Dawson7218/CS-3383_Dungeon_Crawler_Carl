@@ -10,7 +10,37 @@ public class CombatRoomEncounter : MonoBehaviour
     [SerializeField, Min(0f)] private float minimumPlayerDistance = 3f;
     [SerializeField, Min(0f)] private float spawnClearance = 0.5f;
 
+    private readonly List<EnemyController> spawnedEnemies = new List<EnemyController>();
+
     public bool HasSpawned { get; private set; }
+    public bool IsCleared { get; private set; }
+    public event System.Action<CombatRoomEncounter> OnRoomCleared;
+
+    public int RemainingEnemies
+    {
+        get
+        {
+            int remaining = 0;
+            foreach (EnemyController enemy in spawnedEnemies)
+            {
+                if (enemy != null && !enemy.IsDead)
+                    remaining++;
+            }
+            return remaining;
+        }
+    }
+
+    private void Update()
+    {
+        // Poll our own controllers: the global defeat event does not identify a room.
+        // Defeated enemies can remain visible during their death animation.
+        if (!HasSpawned || IsCleared || spawnedEnemies.Count == 0 || RemainingEnemies > 0)
+            return;
+
+        IsCleared = true;
+        Debug.Log("Combat room cleared: " + name, this);
+        OnRoomCleared?.Invoke(this);
+    }
 
     public void TrySpawn(Transform player)
     {
@@ -54,7 +84,9 @@ public class CombatRoomEncounter : MonoBehaviour
             enemy.transform.localScale = Vector3.Scale(enemy.transform.localScale, enemyScale);
             ConfigureEnemyFootprint(enemy);
             PreventPlayerShoving(enemy, player);
-            enemy.GetComponent<EnemyController>().SetTarget(player);
+            EnemyController controller = enemy.GetComponent<EnemyController>();
+            controller.SetTarget(player);
+            spawnedEnemies.Add(controller);
 
             if (++spawned == requested)
                 break;
