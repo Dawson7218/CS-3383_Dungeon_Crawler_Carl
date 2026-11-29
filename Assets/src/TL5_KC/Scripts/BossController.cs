@@ -60,7 +60,10 @@ public class BossController : MonoBehaviour
         if (startAutomatically)
             StartEncounter();
     }
-
+    public void SetTarget(Transform playerTarget)
+    {
+        target = playerTarget;
+    }
     public void StartEncounter()
     {
         if (encounterActive || defeatSignaled)
@@ -363,6 +366,9 @@ public class BossController : MonoBehaviour
 
         ClearProjectiles();
         minionSpawner.ClearMinions();
+
+        if (bossVisual != null)
+            bossVisual.enabled = false;
 
         Debug.Log("Boss defeated.", this);
         OnBossDefeated?.Invoke();
