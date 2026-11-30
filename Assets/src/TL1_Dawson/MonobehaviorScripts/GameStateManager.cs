@@ -31,8 +31,8 @@ public class GameStateManager : MonoBehaviour
     public void ExecuteWinSequence()
     {
         Thread.Sleep(1000);
-        gameState.Reset();
         LoadScene("WinScene");
+        gameState.Reset();
     }
 
     public void LoadScene(string sceneName)
