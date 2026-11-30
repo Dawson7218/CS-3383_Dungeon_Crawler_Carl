@@ -7,6 +7,7 @@ using UnityEngine.SceneManagement;
 public class MetaRunIntegration : MonoBehaviour
 {
     public static MetaRunIntegration Instance { get; private set; }
+    public GameState gameState;
 
     private readonly HashSet<BossController> bosses = new HashSet<BossController>();
     private bool running;
@@ -110,6 +111,8 @@ public class MetaRunIntegration : MonoBehaviour
     private void BossDefeated()
     {
         if (running) bossKilled = true;
+        gameState.hasWon = true;
+        Debug.LogError("Boss dead");
     }
 
     // Other teams can call this before changing scenes when a run is completed.
