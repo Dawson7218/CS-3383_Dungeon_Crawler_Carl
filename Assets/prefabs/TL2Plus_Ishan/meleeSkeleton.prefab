@@ -16,7 +16,7 @@ GameObject:
   - component: {fileID: 5596388288374490194}
   m_Layer: 0
   m_Name: meleeSkeleton
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -186,10 +186,15 @@ MonoBehaviour:
   detectionRange: 6
   attackRange: 1.2
   attackExitBuffer: 0.3
-  maxHealth: 100
-  spriteFacesRightByDefault: 1
+  patrolRadius: 3
+  patrolSpeedMultiplier: 0.5
+  patrolPauseTime: 1.5
   attackDamage: 3
   attackCooldown: 1
+  maxHealth: 100
+  despawnDelay: 1.5
+  spriteRenderer: {fileID: 0}
+  spriteFacesRightByDefault: 1
 --- !u!95 &5596388288374490194
 Animator:
   serializedVersion: 7
