@@ -33,7 +33,7 @@ public class GameStateManager : MonoBehaviour
     public void LoadScene(string sceneName)
     {
         SceneManager.LoadScene(sceneName);
-        if(sceneName == "MVPScene")
+        if(sceneName == "GameScene")
         {
             gameState.isPaused = false;
         }
