@@ -12,6 +12,7 @@ public class GameStateManager : MonoBehaviour
     void Start()
     {
         gameState.gameTimer = 0f;
+        gameState.maxHealth = gameState.playerHealth;
     }
 
     public static event Action<GameState> OnGameStateChanged;
