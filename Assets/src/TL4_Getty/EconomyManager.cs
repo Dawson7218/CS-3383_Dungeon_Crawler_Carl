@@ -14,7 +14,7 @@ public class EconomyManager : MonoBehaviour
     // Min sets the lowest value the Inspector accepts.
     // Starting points are used only when the player does not already have a save.
     [SerializeField, Min(0)] private int startingPoints = 100;
-    // Every stat uses the same price formula and level cap.
+    //Every stat uses the same price formula and level cap.
     [SerializeField, Min(1)] private int baseCost = 25;
     [SerializeField, Min(0)] private int costPerLevel = 25;
     [SerializeField, Min(1)] private int maxLevel = 10;
@@ -25,10 +25,10 @@ public class EconomyManager : MonoBehaviour
 
     // The player's currently accepted point balance and upgrade levels.
     private EconomySaveData state;
-    // If loading fails, block transactions so a bad save is not overwritten.
+    // If loading fails, block transactions so a bad save is not overwritten
     private bool saveAvailable = true;
-    // Unity gives each player a save folder that also works in the executable.
-    // Path.Combine adds the file name with the correct directory separator.
+    // Unity gives each player a save folder that also works in the executable
+    // Path.Combine adds the file name with the correct directory separator
     // Tests supply a temporary path before Awake; normal gameplay uses the player save.
     private string savePathOverride;
     private string SavePath => savePathOverride ?? Path.Combine(Application.persistentDataPath, "economy.json");
@@ -36,7 +36,7 @@ public class EconomyManager : MonoBehaviour
     public string LastError { get; private set; } = "";
 
     // Awake runs when Unity initializes this scene's manager.
-    private void Awake()
+    private void Awake()    //enforcing singleton pattern
     {
         // Keep one active manager if the scene accidentally contains duplicates.
         if (Instance != null && Instance != this)
@@ -57,9 +57,9 @@ public class EconomyManager : MonoBehaviour
     }
 
     // Keep the original accessor so existing scripts can still call GetInstance().
+    //=> returns the expression after =>
     public static EconomyManager GetInstance() => Instance;
     // These getters read progress without letting the caller edit the save object.
-    // An expression-bodied method (=>) returns the expression after the arrow.
     public int GetBalance() => state.points;
     // A switch expression selects the saved level matching the requested stat.
     public int GetLevel(StatType stat) => stat switch
@@ -70,19 +70,24 @@ public class EconomyManager : MonoBehaviour
         _ => throw new ArgumentOutOfRangeException(nameof(stat))
     };
 
-    public int GetBonus(StatType stat)
+    public int GetBonus(StatType stat)  //does not change player stats just checks how upgraded player is
     {
         // Pick the bonus for one level, then multiply it by the purchased level count.
         // The conditional operator reads: condition ? valueIfTrue : valueIfFalse.
-        int bonus = stat == StatType.Health ? healthBonus : stat == StatType.Defense ? defenseBonus : attackBonus;
-        // long gives the multiplication more room. Clamp before converting back to int.
+        int bonus = stat switch
+        {
+            StatType.Health   => healthBonus,
+            StatType.Defense  => defenseBonus,
+            StatType.Attack   => attackBonus,
+            _ => throw new ArgumentOutOfRangeException(nameof(stat))
+        };        // long gives the multiplication more room. Clamp before converting back to int.
         // This returns a bonus for future gameplay code; it does not change player stats.
         return (int)Math.Min(int.MaxValue, (long)GetLevel(stat) * Mathf.Max(1, bonus));
     }
 
     // Mathf.Max protects the calculation even if settings are changed from code.
     public bool IsMaxLevel(StatType stat) => GetLevel(stat) >= Mathf.Max(1, maxLevel);
-    // Default costs are 25 at level 0, 50 at level 1, 75 at level 2, and so on.
+    // Default costs are 25 at level 0, 50 at level 1, 75 at level 2, ...
     public int GetNextCost(StatType stat) => (int)Math.Min(int.MaxValue,
         Mathf.Max(1, baseCost) + (long)Mathf.Max(0, costPerLevel) * GetLevel(stat));
     // All three conditions must pass: saving works, the stat is below its cap,
