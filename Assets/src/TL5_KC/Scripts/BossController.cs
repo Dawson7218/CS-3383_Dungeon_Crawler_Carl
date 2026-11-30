@@ -35,6 +35,12 @@ public class BossController : MonoBehaviour
     [SerializeField] private int enrageProjectileCount = 8;
     [SerializeField] private float enrageRotationPerBurst = 22.5f;
 
+    [Header("Phase 3 Audio")]
+    [SerializeField] private AudioSource phase3AudioSource;
+    [SerializeField] private AudioClip phase3AttackSound;
+    [SerializeField, Range(0f, 1f)]
+    private float phase3AttackVolume = 0.5f;
+
     private int currentHealth;
     private float attackTimer;
     private float enrageAngle;
@@ -251,6 +257,15 @@ public class BossController : MonoBehaviour
         if (!encounterActive || defeatSignaled)
             return;
 
+        // Play once per burst, before spawning the projectiles.
+        if (phase3AudioSource != null && phase3AttackSound != null)
+        {
+            phase3AudioSource.Stop();
+            phase3AudioSource.PlayOneShot(
+                phase3AttackSound,
+                phase3AttackVolume);
+        }
+
         projectiles.RemoveAll(projectile => projectile == null);
 
         int count = Mathf.Max(1, enrageProjectileCount);
@@ -272,7 +287,6 @@ public class BossController : MonoBehaviour
             enrageAngle + enrageRotationPerBurst,
             360f);
     }
-
     private void SpawnProjectile(Vector2 direction)
     {
         BossProjectile projectile = Instantiate(
@@ -361,6 +375,11 @@ public class BossController : MonoBehaviour
 
     private void Defeat()
     {
+        if (phase3AudioSource != null)
+        {
+            phase3AudioSource.Stop();
+        }
+
         encounterActive = false;
         defeatSignaled = true;
 
@@ -387,6 +406,11 @@ public class BossController : MonoBehaviour
 
     private void OnDisable()
     {
+        if (phase3AudioSource != null)
+        {
+            phase3AudioSource.Stop();
+        }
+
         encounterActive = false;
         ClearProjectiles();
 

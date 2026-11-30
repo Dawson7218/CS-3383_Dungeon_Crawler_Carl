@@ -859,6 +859,14 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2093192786}
     - target: {fileID: 183505892387880943, guid: 99ca6f805e62940178e2cee87c229b2f, type: 3}
+      propertyPath: phase3AttackSound
+      value: 
+      objectReference: {fileID: 8300000, guid: cb4e6419108fd44929290f83ab6c5285, type: 3}
+    - target: {fileID: 183505892387880943, guid: 99ca6f805e62940178e2cee87c229b2f, type: 3}
+      propertyPath: phase3AudioSource
+      value: 
+      objectReference: {fileID: 2066118027}
+    - target: {fileID: 183505892387880943, guid: 99ca6f805e62940178e2cee87c229b2f, type: 3}
       propertyPath: startAutomatically
       value: 0
       objectReference: {fileID: 0}
@@ -1269,13 +1277,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6428db8e8603346f3816f13ecaa40229, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MainGameAssembly::EncounterSpawner
+  tiers: []
   enemyPrefabs:
   - {fileID: 580604464917806437, guid: 942ec1ac1d9fa45d49b4cfb629b4d5c9, type: 3}
   - {fileID: 1962273617786025748, guid: 75e58a142ecec4bde9c1e2f0f4b95875, type: 3}
-  player: {fileID: 2093192786}
   numberOfEnemies: 2
+  player: {fileID: 2093192786}
   spawnSpacing: 3
   spawnInOrder: 1
+  spawnOnStart: 1
+  defaultTier: 1
 --- !u!4 &1427359720
 Transform:
   m_ObjectHideFlags: 0
@@ -1735,6 +1746,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 32cad3f3c0bb2497ea63f5e5fafef793, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MainGameAssembly::BossController
+--- !u!82 &2066118027 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 3623307077474819202, guid: 99ca6f805e62940178e2cee87c229b2f, type: 3}
+  m_PrefabInstance: {fileID: 952403760}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &2093192784 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5057277559049774921, guid: 59c694c5b664dee44ad1e5ada49cbdf3, type: 3}
