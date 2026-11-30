@@ -17,7 +17,7 @@ public class EconomyManager : MonoBehaviour
     //Every stat uses the same price formula and level cap.
     [SerializeField, Min(1)] private int baseCost = 25;
     [SerializeField, Min(0)] private int costPerLevel = 25;
-    [SerializeField, Min(1)] private int maxLevel = 10;
+    [SerializeField, Min(1)] private int maxLevel = 1000;
     // These are the bonuses granted by ONE purchased level of each stat.
     [SerializeField, Min(1)] private int healthBonus = 10;
     [SerializeField, Min(1)] private int defenseBonus = 1;
