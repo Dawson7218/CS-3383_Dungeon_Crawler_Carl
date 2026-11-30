@@ -1,4 +1,6 @@
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -19,21 +21,22 @@ public class GameStateManager : MonoBehaviour
     {
         gameState.gameTimer += Time.deltaTime;
 
-        if (gameState.playerHealth < 0)
+        if (gameState.hasWon)
         {
-
+            ExecuteWinSequence();
         }
     }
 
-    public void ExecuteDeathSequence()
+    public void ExecuteWinSequence()
     {
-        LoadScene("DeathScene");
+        Thread.Sleep(1000);
+        LoadScene("WinScene");
     }
 
     public void LoadScene(string sceneName)
     {
         SceneManager.LoadScene(sceneName);
-        if(sceneName == "MVPScene")
+        if(sceneName == "GameScene")
         {
             gameState.isPaused = false;
         }

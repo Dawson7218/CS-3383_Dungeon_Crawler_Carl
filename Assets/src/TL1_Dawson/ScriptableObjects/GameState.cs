@@ -14,5 +14,6 @@ public class GameState : ScriptableObject
     public int dabloons { get; set; } = 0;
     public int playerHealth { get; set; } = 100;
     public int maxHealth { get; set; } = 100;
+    public bool hasWon = false;
    
 }
