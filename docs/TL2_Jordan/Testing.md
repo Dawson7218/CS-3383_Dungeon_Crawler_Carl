@@ -191,3 +191,7 @@ Adding GameStateManager alone left two integration gaps: the runtime-created Met
 Added three regression tests for the shared state/boss win flag, null-state handling, and enabled WinScene registration. All three assemblies compile; Unity test execution and the actual victory transition remain to be verified in play mode. Reload GameScene before a fresh playtest so the new manager component is included, defeat the boss through all phases, and confirm the win scene loads.
 
 Ishan confirmed the final enemy roster is meleeSkeleton, Grunt-Enemies, and RangedEnemy; there is no turret. Added Grunt-Enemies to CombatRoomPrefab's Enemy Prefabs list. With three enemies and three valid prefabs, a fully spawned encounter uses one of each in shuffled order. Obstructed spawn positions can still reduce the actual count. No script changes were needed for this roster update; prefab references were checked, and gameplay verification is pending.
+
+## Grunt visibility fix
+
+The three prefab references and GruntEnemyController are present, but the grunt SpriteRenderer used Default sorting layer/order 0 while the skeleton and drone used order 10. Room decorations also render above order 0, so a spawned grunt could be hidden. CombatRoomEncounter now raises spawned sprite orders to at least 10 while preserving higher orders and the existing sorting layers. Ishan's source prefabs are unchanged. Added regressions for instance-only rendering adjustments and the real three-prefab roster. Compilation passes; these new Unity tests and visual confirmation remain pending.

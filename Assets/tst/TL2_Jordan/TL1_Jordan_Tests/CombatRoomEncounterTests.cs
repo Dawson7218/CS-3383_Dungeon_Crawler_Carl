@@ -31,6 +31,43 @@ public class CombatRoomEncounterTests
     private GameObject enemyPrefab;
     private CombatRoomEncounter encounter;
 
+    [Test]
+    public void SpawnedSpritesRenderAboveRoomDecorationsWithoutChangingThePrefab()
+    {
+        SpriteRenderer source = enemyPrefab.AddComponent<SpriteRenderer>();
+        source.sortingOrder = 0;
+        var child = new GameObject("DetailSprite");
+        child.transform.SetParent(enemyPrefab.transform, false);
+        child.AddComponent<SpriteRenderer>().sortingOrder = 12;
+        encounter.TrySpawn(player.transform);
+        foreach (EnemyController enemy in room.GetComponentsInChildren<EnemyController>())
+        {
+            Assert.That(enemy.GetComponent<SpriteRenderer>().sortingOrder, Is.EqualTo(10));
+            Assert.That(enemy.transform.Find("DetailSprite").GetComponent<SpriteRenderer>().sortingOrder, Is.EqualTo(12));
+        }
+        Assert.That(source.sortingOrder, Is.Zero);
+    }
+
+#if UNITY_EDITOR
+    [Test]
+    public void ProductionRosterSpawnsSkeletonRangedAndVisibleGrunt()
+    {
+        SetPrefabList(
+            UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/prefabs/TL2Plus_Ishan/meleeSkeleton.prefab"),
+            UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/prefabs/TL2Plus_Ishan/RangedEnemy.prefab"),
+            UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/prefabs/TL2Plus_Ishan/Grunt-Enemies.prefab"));
+        encounter.TrySpawn(player.transform);
+        EnemyController[] enemies = room.GetComponentsInChildren<EnemyController>();
+        Assert.That(enemies.Length, Is.EqualTo(3));
+        Assert.That(System.Array.Exists(enemies, enemy => enemy.GetType() == typeof(EnemyController)), Is.True);
+        Assert.That(System.Array.Exists(enemies, enemy => enemy is RangedEnemyController), Is.True);
+        Assert.That(System.Array.Exists(enemies, enemy => enemy is GruntEnemyController), Is.True);
+        foreach (EnemyController enemy in enemies)
+            foreach (SpriteRenderer renderer in enemy.GetComponentsInChildren<SpriteRenderer>())
+                Assert.That(renderer.sortingOrder, Is.GreaterThanOrEqualTo(10));
+    }
+#endif
+
     private void SetPrefabList(params GameObject[] prefabs)
     {
         typeof(CombatRoomEncounter).GetField("enemyPrefabs", BindingFlags.Instance | BindingFlags.NonPublic)

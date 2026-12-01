@@ -162,6 +162,10 @@ public class CombatRoomEncounter : MonoBehaviour
             GameObject enemy = Instantiate(prefab, position, Quaternion.identity, transform);
             enemy.name = "RoomEnemy_" + (spawned + 1);
             enemy.transform.localScale = Vector3.Scale(enemy.transform.localScale, enemyScale);
+            // New enemy prefabs may still use the default order (0), behind the
+            // room's deck and decorations. Match the existing skeleton/drone.
+            foreach (SpriteRenderer renderer in enemy.GetComponentsInChildren<SpriteRenderer>(true))
+                renderer.sortingOrder = Mathf.Max(renderer.sortingOrder, 10);
             ConfigureEnemyFootprint(enemy);
             PreventPlayerShoving(enemy, player);
             EnemyController controller = enemy.GetComponent<EnemyController>();
