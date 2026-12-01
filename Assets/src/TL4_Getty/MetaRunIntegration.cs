@@ -80,12 +80,17 @@ public class MetaRunIntegration : MonoBehaviour
         var stats = player.GetStats();
         economy.ApplyUpgrades(stats);
         foreach (var hud in FindObjectsByType<HUDManager>())
-            if (hud.gameState != null) hud.gameState.playerHealth = stats.currentHP;
+        {
+            if (hud.gameState == null) continue;
+            hud.gameState.playerHealth = stats.currentHP;
+            gameState = hud.gameState;
+        }
         foreach (var manager in FindObjectsByType<GameStateManager>())
             if (manager.gameState != null) manager.gameState.playerHealth = stats.currentHP;
 
         kills = 0;
         bossKilled = false;
+        UpdateDisplayedPoints();
         startedAt = Time.timeAsDouble;
         running = true;
         WatchBosses();
@@ -105,14 +110,27 @@ public class MetaRunIntegration : MonoBehaviour
 
     private void EnemyDefeated(Enemy enemy)
     {
-        if (running) kills++;
+        if (!running) return;
+        kills++;
+        UpdateDisplayedPoints();
     }
 
     private void BossDefeated()
     {
-        if (running) bossKilled = true;
-        gameState.hasWon = true;
+        if (!running || bossKilled) return;
+        bossKilled = true;
+        UpdateDisplayedPoints();
+        if (gameState != null) gameState.hasWon = true;
         Debug.LogError("Boss dead");
+    }
+
+    private void UpdateDisplayedPoints()
+    {
+        var economy = EconomyManager.Instance;
+        if (gameState == null || economy == null) return;
+
+        // The HUD shows kill rewards only. Time points are added at payout.
+        gameState.points = economy.calculateRunPoints(kills, bossKilled, 0f);
     }
 
     // Other teams can call this before changing scenes when a run is completed.
