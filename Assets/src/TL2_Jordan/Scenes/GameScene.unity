@@ -383,6 +383,7 @@ MonoBehaviour:
   playerController: {fileID: 2093192784}
   economyManager: {fileID: 1743786106}
   lootSystem: {fileID: 852162448}
+  bossTemplate: {fileID: 0}
   roomCount: 12
   useRandomSeed: 1
   seed: 12345
@@ -455,7 +456,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: de87cf023fcec414791d84983887d6a8, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: MainGameAssembly::GameStateManager
   gameState: {fileID: 11400000, guid: f3e31a9c3cc37e148a16456d5ec478ea, type: 2}
 --- !u!1 &325133690
@@ -1295,6 +1296,7 @@ MonoBehaviour:
   enemyPrefabs:
   - {fileID: 580604464917806437, guid: 942ec1ac1d9fa45d49b4cfb629b4d5c9, type: 3}
   - {fileID: 1962273617786025748, guid: 75e58a142ecec4bde9c1e2f0f4b95875, type: 3}
+  - {fileID: 4527632635242405741, guid: e030c91297f7246aea77302ee014a62f, type: 3}
   numberOfEnemies: 2
   player: {fileID: 2093192786}
   spawnSpacing: 3
