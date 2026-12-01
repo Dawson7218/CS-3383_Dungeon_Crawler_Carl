@@ -25,7 +25,7 @@ public class Item // YOUR superclass name​
         if (playerStats == null)
             return "basicItem";
 
-        playerStats.ModifyMaxHP(1000000);
+        playerStats.ModifyMoveSpeed(20);
         return "basicItem";
     }
 
