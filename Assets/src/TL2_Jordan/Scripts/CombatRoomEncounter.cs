@@ -206,7 +206,15 @@ public class CombatRoomEncounter : MonoBehaviour
         if (bodyCollider == null || renderer == null || renderer.sprite == null)
             return;
 
-        // The source prefab uses a unit box even though its sprite is much narrower.
+        // Only repair untouched default solid boxes. Preserve authored sizes and
+        // offsets, and never reinterpret a trigger as a physical footprint.
+        if (bodyCollider.isTrigger ||
+            !Mathf.Approximately(bodyCollider.size.x, 1f) ||
+            !Mathf.Approximately(bodyCollider.size.y, 1f) ||
+            bodyCollider.offset != Vector2.zero)
+            return;
+
+        // Some older prefabs use a unit box even though their sprite is narrower.
         // Use a stable foot-level footprint for top-down collision, in unscaled units.
         Bounds spriteBounds = renderer.sprite.bounds;
         bodyCollider.size = new Vector2(spriteBounds.size.x * 0.8f, spriteBounds.size.y * 0.35f);

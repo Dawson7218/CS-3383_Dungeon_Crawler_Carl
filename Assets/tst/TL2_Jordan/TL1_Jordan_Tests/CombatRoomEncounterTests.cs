@@ -418,6 +418,39 @@ public class CombatRoomEncounterTests
         }
     }
 
+    [TestCase(0.3f, 0.2f, 0f, false)]
+    [TestCase(1f, 0.6f, 0f, false)]
+    [TestCase(0.6f, 1f, 0f, false)]
+    [TestCase(1f, 1f, 0.2f, false)]
+    [TestCase(1f, 1f, 0f, true)]
+    public void AuthoredColliderSizesOffsetsAndTriggersArePreserved(float width, float height, float offsetY, bool trigger)
+    {
+        var texture = new Texture2D(20, 40);
+        Sprite sprite = Sprite.Create(texture, new Rect(0, 0, 20, 40), new Vector2(0.5f, 0.5f), 100f);
+        try
+        {
+            enemyPrefab.AddComponent<SpriteRenderer>().sprite = sprite;
+            BoxCollider2D source = enemyPrefab.AddComponent<BoxCollider2D>();
+            source.size = new Vector2(width, height);
+            source.offset = new Vector2(0f, offsetY);
+            source.isTrigger = trigger;
+            encounter.TrySpawn(player.transform);
+            Assert.That(encounter.RemainingEnemies, Is.EqualTo(3));
+            foreach (EnemyController enemy in room.GetComponentsInChildren<EnemyController>())
+            {
+                BoxCollider2D collider = enemy.GetComponent<BoxCollider2D>();
+                Assert.That(collider.size, Is.EqualTo(source.size));
+                Assert.That(collider.offset, Is.EqualTo(source.offset));
+                Assert.That(collider.isTrigger, Is.EqualTo(trigger));
+            }
+        }
+        finally
+        {
+            Object.DestroyImmediate(sprite);
+            Object.DestroyImmediate(texture);
+        }
+    }
+
     [Test]
     public void EnemyBodiesCannotShoveThePlayerButOtherContactsArePreserved()
     {
