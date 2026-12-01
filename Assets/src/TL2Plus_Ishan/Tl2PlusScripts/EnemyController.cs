@@ -1,9 +1,8 @@
 using UnityEngine;
 using UnityEngine.Serialization;
 
-// Base class for every enemy. RunCycle() is the template method: the
-// patrol / chase / attack logic is the same for all enemies and only
-// PerformAttack() (and the animation names) change in the subclasses.
+// Base class for all enemies.
+// RunCycle controls patrol, chase, and attack behavior.
 [RequireComponent(typeof(Rigidbody2D))]
 public class EnemyController : MonoBehaviour
 {
@@ -14,13 +13,12 @@ public class EnemyController : MonoBehaviour
     [SerializeField] protected float moveSpeed = 2f;
     [SerializeField] protected float detectionRange = 12f;
 
-    // Used to be called shootingRange on the drone, keep the old name so
-    // the value on the prefab doesn't get lost.
+    // Keeps the old prefab value named shootingRange.
     [SerializeField, FormerlySerializedAs("shootingRange")]
     protected float attackRange = 2f;
     [SerializeField] protected float attackExitBuffer = 0.3f;
 
-    [Header("Patrol (radius 0 = stand still)")]
+    [Header("Patrol")]
     [SerializeField] protected float patrolRadius = 3f;
     [SerializeField] protected float patrolSpeedMultiplier = 0.5f;
     [SerializeField] protected float patrolPauseTime = 1.5f;
@@ -37,6 +35,7 @@ public class EnemyController : MonoBehaviour
     [SerializeField] protected SpriteRenderer spriteRenderer;
     [SerializeField] protected bool spriteFacesRightByDefault = true;
 
+    // Stores the components needed by the enemy.
     protected Rigidbody2D rb;
     protected Animator animator;
     protected Collider2D enemyCollider;
@@ -44,13 +43,14 @@ public class EnemyController : MonoBehaviour
 
     private Enemy enemy;
 
-    // Reusable states
+    // Enemy behavior states.
     private IdleState idleState;
     private ChaseState chaseState;
     private AttackState attackState;
     private DeadState deadState;
     private EnemyState currentState;
 
+    // Tracks animations, cooldowns, and patrol positions.
     private string currentAnim;
     private float nextAttackTime;
     private float attackAnimUntil;
@@ -63,55 +63,63 @@ public class EnemyController : MonoBehaviour
     private Vector3 spriteStartScale;
     private bool defeatReported;
 
+    // Event used to notify other systems when an enemy dies.
     public static event System.Action<Enemy> OnEnemyDefeated;
 
+    // Returns current health and death status.
     public int CurrentHP => enemy != null ? enemy.Hp : 0;
     public bool IsDead => enemy != null && enemy.IsDefeated();
     protected bool FacingRight { get; private set; } = true;
 
-    // The part each enemy type changes. Default is the basic melee hit.
+    // Default attack: directly damage the player.
+    // Subclasses can override this for different attacks.
     protected virtual void PerformAttack()
     {
         Debug.Log("Enemy attacks!");
         DamagePlayer(attackDamage);
     }
 
-    // Animation names, subclasses override these if their clips are
-    // named differently.
+    // Default animation names, which subclasses can override.
     protected virtual string IdleAnim => "Enemy_Idle";
     protected virtual string MoveAnim => "Enemy_Run";
     protected virtual string AttackAnim => "Enemy_Attack";
     protected virtual string DeathAnim => "Enemy_Die";
     protected virtual float AttackAnimDuration => 0.6f;
 
+    // Unity calls Awake when the enemy is initialized.
     protected virtual void Awake()
     {
+        // Get the required components.
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
         enemyCollider = GetComponent<Collider2D>();
 
-        // Get the SpriteRenderer automatically if one is not assigned.
+        // Find the SpriteRenderer if not assigned.
         if (spriteRenderer == null)
             spriteRenderer = GetComponentInChildren<SpriteRenderer>();
 
+        // Configure physics.
         rb.gravityScale = 0f;
         rb.freezeRotation = true;
 
-        // Create states only once.
+        // Create the enemy behavior states.
         idleState = new IdleState();
         chaseState = new ChaseState();
         attackState = new AttackState();
         deadState = new DeadState();
 
+        // Create the Enemy object and initialize its health.
         enemy = new Enemy(1, maxHealth, idleState);
         currentState = idleState;
 
+        // Save the spawn point for patrol behavior.
         spawnPoint = rb.position;
         patrolTarget = spawnPoint;
 
+        // Save the original scale to prevent animation scaling issues.
         startScale = transform.localScale;
 
-        // The sprite is often on a child object, remember its scale too.
+        // Save the sprite's original scale too.
         if (spriteRenderer != null)
         {
             spriteTransform = spriteRenderer.transform;
@@ -119,25 +127,26 @@ public class EnemyController : MonoBehaviour
         }
     }
 
+    // Unity calls Start after initialization.
     protected virtual void Start()
     {
-        // Use the target the spawner gave us, otherwise find the player.
+        // Use the target assigned by the spawner or find the player.
         if (player != null)
             SetTarget(player);
         else
             TryFindPlayer();
 
+        // Start with the idle animation.
         PlayAnimation(IdleAnim);
     }
 
+    // FixedUpdate repeatedly runs the enemy AI.
     private void FixedUpdate()
     {
         RunCycle();
     }
 
-    // Some animation clips change the scale and don't set it back, which
-    // made the drone grow. LateUpdate runs after the Animator, so this
-    // puts the scale back every frame (on the enemy and on its sprite).
+    // Reset the scale if an animation changes it.
     private void LateUpdate()
     {
         if (transform.localScale != startScale)
@@ -150,16 +159,18 @@ public class EnemyController : MonoBehaviour
         }
     }
 
-    // Template method. Not virtual on purpose so the order of the steps
-    // can't be changed by a subclass.
+    // Main AI method: decides whether to patrol, chase, or attack.
     public void RunCycle()
     {
+        // Stop processing if the enemy is dead.
         if (IsDead)
             return;
 
+        // Find the player if the target is missing.
         if (player == null)
             TryFindPlayer();
 
+        // Patrol if the player is missing or dead.
         if (player == null ||
             (playerController != null && playerController.IsDead))
         {
@@ -167,35 +178,39 @@ public class EnemyController : MonoBehaviour
             return;
         }
 
-        // Let the attack animation finish first.
+        // Wait for the attack animation to finish.
         if (Time.time < attackAnimUntil)
         {
             Stop();
             return;
         }
 
+        // Calculate the distance and direction to the player.
         Vector2 toPlayer = (Vector2)player.position - rb.position;
         float distance = toPlayer.magnitude;
 
+        // Face the player.
         FaceTarget(toPlayer.x);
 
-        // Small buffer so the enemy doesn't flicker between attack and
-        // chase right at the edge of the range.
+        // Add a buffer to prevent switching states too quickly.
         float threshold =
             currentState == attackState
                 ? attackRange + attackExitBuffer
                 : attackRange;
 
+        // If the player is within attack range.
         if (distance <= threshold)
         {
             ChangeState(attackState);
             Stop();
 
+            // Attack when in range and the cooldown is ready.
             if (distance <= attackRange && Time.time >= nextAttackTime)
             {
                 nextAttackTime = Time.time + attackCooldown;
                 attackAnimUntil = Time.time + AttackAnimDuration;
 
+                // Play attack animation and execute the attack.
                 PlayAnimation(AttackAnim, true);
                 PerformAttack();
             }
@@ -204,24 +219,28 @@ public class EnemyController : MonoBehaviour
                 PlayAnimation(IdleAnim);
             }
         }
+        // Chase if the player is within detection range.
         else if (distance <= detectionRange)
         {
             ChangeState(chaseState);
 
+            // Move toward the player.
             rb.linearVelocity = toPlayer.normalized * moveSpeed;
             PlayAnimation(MoveAnim);
         }
+        // Otherwise, patrol around the spawn point.
         else
         {
             Patrol();
         }
     }
 
-    // Wander around the spawn point while the player is out of range.
+    // Patrol around the original spawn point.
     private void Patrol()
     {
         ChangeState(idleState);
 
+        // Stay still or wait during the patrol pause.
         if (patrolRadius <= 0.01f || Time.time < patrolWaitUntil)
         {
             Stop();
@@ -229,10 +248,10 @@ public class EnemyController : MonoBehaviour
             return;
         }
 
+        // Calculate direction toward the patrol target.
         Vector2 toPoint = patrolTarget - rb.position;
 
-        // Reached the point (or got stuck on a wall), wait a bit and
-        // pick a new one.
+        // Pick a new patrol point when reached or timed out.
         if (toPoint.magnitude <= 0.2f || Time.time > patrolDeadline)
         {
             patrolWaitUntil = Time.time + patrolPauseTime;
@@ -244,6 +263,7 @@ public class EnemyController : MonoBehaviour
             return;
         }
 
+        // Move toward the patrol point.
         rb.linearVelocity =
             toPoint.normalized * moveSpeed * patrolSpeedMultiplier;
 
@@ -251,12 +271,13 @@ public class EnemyController : MonoBehaviour
         PlayAnimation(MoveAnim);
     }
 
+    // Stop the enemy's movement.
     protected void Stop()
     {
         rb.linearVelocity = Vector2.zero;
     }
 
-    // Flip the sprite when the facing direction changes.
+    // Flip the sprite to face the movement direction.
     protected void FaceTarget(float dx)
     {
         if (spriteRenderer == null || Mathf.Abs(dx) < 0.05f)
@@ -266,29 +287,31 @@ public class EnemyController : MonoBehaviour
         spriteRenderer.flipX = FacingRight != spriteFacesRightByDefault;
     }
 
+    // Apply damage to the player if they are alive.
     protected void DamagePlayer(int amount)
     {
         if (playerController != null && !playerController.IsDead)
             playerController.TakeDamage(amount);
     }
 
+    // Play an animation and check whether it exists.
     protected void PlayAnimation(string clip, bool restart = false)
     {
         if (animator == null || string.IsNullOrEmpty(clip))
             return;
 
+        // Avoid restarting the same animation unnecessarily.
         if (!restart && currentAnim == clip)
             return;
 
         currentAnim = clip;
 
-        // The name has to match the Animator state exactly (capital
-        // letters too), otherwise Play() does nothing. Warn once and
-        // list what the controller actually has.
+        // Check if the requested animation state exists.
         if (!animator.HasState(0, Animator.StringToHash(clip)))
         {
             string available = "";
 
+            // List the available animation clips if missing.
             if (animator.runtimeAnimatorController != null)
             {
                 foreach (AnimationClip c in
@@ -306,20 +329,25 @@ public class EnemyController : MonoBehaviour
             return;
         }
 
+        // Play the requested animation.
         animator.Play(clip, 0, 0f);
     }
 
+    // Update the enemy's current state.
     private void ChangeState(EnemyState newState)
     {
+        // Avoid switching to the same state repeatedly.
         if (currentState == newState)
             return;
 
         currentState = newState;
         enemy.ChangeState(newState);
 
+        // Log the state change.
         Debug.Log(enemy.Update());
     }
 
+    // Find the player using its tag.
     private void TryFindPlayer()
     {
         GameObject obj = GameObject.FindGameObjectWithTag("Player");
@@ -328,6 +356,7 @@ public class EnemyController : MonoBehaviour
             SetTarget(obj.transform);
     }
 
+    // Assign the player and get their controller.
     public void SetTarget(Transform target)
     {
         player = target;
@@ -337,36 +366,41 @@ public class EnemyController : MonoBehaviour
             : null;
     }
 
+    // Apply damage to the enemy.
     public void TakeDamage(int damage)
     {
+        // Ignore damage if already dead.
         if (IsDead)
             return;
 
         enemy.TakeDamage(damage);
 
+        // Die if health reaches zero.
         if (IsDead)
             Die();
     }
 
+    // Handle the enemy's death.
     protected virtual void Die()
     {
         ChangeState(deadState);
         Stop();
 
-        // So projectiles and the player pass through the corpse.
+        // Disable the collider so the corpse cannot be hit.
         if (enemyCollider != null)
             enemyCollider.enabled = false;
 
+        // Play the death animation.
         PlayAnimation(DeathAnim, true);
 
-        // Only report the defeat once.
+        // Notify other systems that the enemy was defeated.
         if (!defeatReported)
         {
             defeatReported = true;
             OnEnemyDefeated?.Invoke(enemy);
         }
 
-        // Keep the object around long enough for the death animation.
+        // Destroy the enemy after the death animation.
         Destroy(gameObject, despawnDelay);
     }
 }
