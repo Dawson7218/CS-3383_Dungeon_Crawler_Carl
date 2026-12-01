@@ -1,2 +1,18 @@
 fileFormatVersion: 2
 guid: a4241d7bd7cfbb645ba3f71380dab2b8
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - gameState: {instanceID: 0}
+  - movementJoystick: {instanceID: 0}
+  - shootingJoystick: {instanceID: 0}
+  - mobileDashButton: {instanceID: 0}
+  - playerAnimator: {instanceID: 0}
+  - playerSpriteRenderer: {instanceID: 0}
+  - projectilePrefab: {fileID: 2591237228353401052, guid: a0230fd4d646a1649aa558c2e761d74d, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

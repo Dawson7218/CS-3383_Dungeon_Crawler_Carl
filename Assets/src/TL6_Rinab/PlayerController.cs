@@ -6,6 +6,11 @@ public class PlayerController : MonoBehaviour
     [Header("Game State")]
     [SerializeField] private GameState gameState;
 
+    [Header("Mobile Controls")]
+    [SerializeField] private VirtualJoystick movementJoystick;
+    [SerializeField] private VirtualJoystick shootingJoystick;
+    [SerializeField] private MobileDashButton mobileDashButton;
+
     [Header("Movement (starting value; stats.moveSpeed is used at runtime)")]
     [SerializeField] private float moveSpeed = 5f;
 
@@ -94,7 +99,13 @@ public class PlayerController : MonoBehaviour
 
         UpdateMovementAnimation(direction);
 
-        if (Input.GetKeyDown(dashKey) && dashCooldownTimer <= 0f)
+        bool keyboardDash = Input.GetKeyDown(dashKey);
+
+        bool mobileDash = mobileDashButton != null &&
+                        mobileDashButton.ConsumePress();
+
+        if ((keyboardDash || mobileDash) &&
+            dashCooldownTimer <= 0f)
         {
             Vector2 dashDir = direction != Vector2.zero ? direction : lastDirection;
 
@@ -121,12 +132,20 @@ public class PlayerController : MonoBehaviour
     {
         Vector2 direction = Vector2.zero;
 
+        //keyboard
         if (Input.GetKey(KeyCode.W)) direction.y += 1f;
         if (Input.GetKey(KeyCode.S)) direction.y -= 1f;
         if (Input.GetKey(KeyCode.A)) direction.x -= 1f;
         if (Input.GetKey(KeyCode.D)) direction.x += 1f;
 
-        return direction.normalized;
+        //mobile
+        if (movementJoystick != null &&
+            movementJoystick.Direction.sqrMagnitude > 0.01f)
+        {
+            direction += movementJoystick.Direction;
+        }
+
+        return Vector2.ClampMagnitude(direction, 1f);
     }
 
     private void UpdateMovementAnimation(Vector2 direction)
@@ -188,7 +207,14 @@ public class PlayerController : MonoBehaviour
 
     private Vector2 GetShootDirection()
     {
-        // remembers most recent arrow
+        // mobile
+        if (shootingJoystick != null &&
+            shootingJoystick.Direction.sqrMagnitude > 0.01f)
+        {
+            return shootingJoystick.Direction.normalized;
+        }
+
+        // keyboard
         if (Input.GetKeyDown(KeyCode.UpArrow))
             lastShootKey = KeyCode.UpArrow;
 
@@ -201,10 +227,11 @@ public class PlayerController : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.RightArrow))
             lastShootKey = KeyCode.RightArrow;
 
-        // holding fire
-        if (lastShootKey != KeyCode.None && Input.GetKey(lastShootKey))
+        if (lastShootKey != KeyCode.None &&
+            Input.GetKey(lastShootKey))
+        {
             return DirectionFromShootKey(lastShootKey);
-
+        }
 
         if (Input.GetKey(KeyCode.UpArrow))
             lastShootKey = KeyCode.UpArrow;
