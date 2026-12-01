@@ -1,3 +1,17 @@
+
+
+https://github.com/user-attachments/assets/e2be5333-ed41-44d2-833f-4300d2eb2d84
+
+
+
+
+
+
+
+
+
+
+
 # Grunt Enemy Prefab
 
 A melee enemy for Feature 3 (Enemy AI & Encounter Spawning). It patrols, chases the player, attacks up close, takes damage and dies.
