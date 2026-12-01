@@ -358,6 +358,7 @@ GameObject:
   - component: {fileID: 289366908}
   - component: {fileID: 289366912}
   - component: {fileID: 289366913}
+  - component: {fileID: 289366914}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -444,6 +445,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MainGameAssembly::MVPEnemyScaler
   enemyScale: 1
+--- !u!114 &289366914
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 289366907}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de87cf023fcec414791d84983887d6a8, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: MainGameAssembly::GameStateManager
+  gameState: {fileID: 11400000, guid: f3e31a9c3cc37e148a16456d5ec478ea, type: 2}
 --- !u!1 &325133690
 GameObject:
   m_ObjectHideFlags: 0

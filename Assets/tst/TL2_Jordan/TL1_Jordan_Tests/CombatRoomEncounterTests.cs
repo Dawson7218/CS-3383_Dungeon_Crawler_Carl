@@ -31,6 +31,93 @@ public class CombatRoomEncounterTests
     private GameObject enemyPrefab;
     private CombatRoomEncounter encounter;
 
+    private void SetPrefabList(params GameObject[] prefabs)
+    {
+        typeof(CombatRoomEncounter).GetField("enemyPrefabs", BindingFlags.Instance | BindingFlags.NonPublic)
+            .SetValue(encounter, prefabs);
+    }
+
+    [Test]
+    public void MixedEnemyTypesWaitForEntryThenShareOneRoomClearAndNeverRespawn()
+    {
+        var rangedPrefab = new GameObject("TestRangedPrefab");
+        try
+        {
+            rangedPrefab.transform.position = new Vector3(6000f, 6000f, 0f);
+            rangedPrefab.transform.localScale = new Vector3(2f, 2f, 1f);
+            rangedPrefab.AddComponent<RangedEnemyController>();
+            SetPrefabList(enemyPrefab, rangedPrefab);
+            RoomView view = PrepareDoors();
+            player.transform.position = room.transform.position + Vector3.left * 9.6f;
+            encounter.TrySpawn(player.transform);
+            Assert.That(encounter.HasSpawned, Is.False);
+            Assert.That(room.GetComponentsInChildren<EnemyController>(), Is.Empty);
+            player.transform.position = room.transform.position + Vector3.left * 8f;
+            TickEncounter();
+            EnemyController[] enemies = room.GetComponentsInChildren<EnemyController>();
+            Assert.That(enemies.Length, Is.EqualTo(3));
+            Assert.That(System.Array.Exists(enemies, enemy => enemy is RangedEnemyController), Is.True);
+            Assert.That(System.Array.Exists(enemies, enemy => enemy.GetType() == typeof(EnemyController)), Is.True);
+            Assert.That(view.IsCombatLocked, Is.True);
+            Assert.That(encounter.RemainingEnemies, Is.EqualTo(3));
+            foreach (EnemyController enemy in enemies)
+            {
+                Assert.That(typeof(EnemyController).GetField("player", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .GetValue(enemy), Is.SameAs(player.transform));
+                if (enemy is RangedEnemyController)
+                    Assert.That(enemy.transform.localScale, Is.EqualTo(rangedPrefab.transform.localScale));
+            }
+            int cleared = 0;
+            encounter.OnRoomCleared += ignored => cleared++;
+            Object.DestroyImmediate(enemies[0].gameObject);
+            TickEncounter();
+            Assert.That(encounter.IsCleared, Is.False);
+            for (int i = 1; i < enemies.Length; i++) Object.DestroyImmediate(enemies[i].gameObject);
+            TickEncounter();
+            encounter.TrySpawn(player.transform);
+            TickEncounter();
+            Assert.That(encounter.IsCleared, Is.True);
+            Assert.That(view.IsCombatLocked, Is.False);
+            Assert.That(cleared, Is.EqualTo(1));
+            Assert.That(room.GetComponentsInChildren<EnemyController>(), Is.Empty);
+        }
+        finally { Object.DestroyImmediate(rangedPrefab); }
+    }
+
+    [Test]
+    public void InvalidListEntriesAreSkippedWithoutReducingTheEncounterCount()
+    {
+        var invalidPrefab = new GameObject("NoEnemyController");
+        try
+        {
+            SetPrefabList(null, invalidPrefab, enemyPrefab);
+            encounter.TrySpawn(player.transform);
+            Assert.That(encounter.RemainingEnemies, Is.EqualTo(3));
+            Assert.That(room.GetComponentsInChildren<EnemyController>().Length, Is.EqualTo(3));
+        }
+        finally { Object.DestroyImmediate(invalidPrefab); }
+    }
+
+    [Test]
+    public void EntirelyInvalidListLeavesRoomUnspawnedAndDoorsOpen()
+    {
+        RoomView view = PrepareDoors();
+        SetPrefabList(new GameObject[] { null });
+        LogAssert.Expect(LogType.Warning, "Combat room needs a prefab with an EnemyController.");
+        encounter.TrySpawn(player.transform);
+        Assert.That(encounter.HasSpawned, Is.False);
+        Assert.That(view.IsCombatLocked, Is.False);
+        Assert.That(encounter.RemainingEnemies, Is.Zero);
+    }
+
+    [Test]
+    public void EmptyListRetainsLegacySinglePrefabBehavior()
+    {
+        SetPrefabList(new GameObject[0]);
+        encounter.TrySpawn(player.transform);
+        Assert.That(encounter.RemainingEnemies, Is.EqualTo(3));
+    }
+
     private RoomView PrepareDoors()
     {
         RoomView view = room.AddComponent<RoomView>();

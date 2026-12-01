@@ -173,3 +173,21 @@ Gameplay check: find the corridor with red chevrons and a striped threshold, con
 CombatRoomEncounter now queues boundary entry until RoomView.CanCloseDoorsAround confirms the whole player footprint is inside. Enemies spawn and the doors lock in the same call. Waiting at the threshold or backing out leaves the room unspawned and open; returning fully inside starts the encounter once. Disabling the encounter cancels a pending entry. Encounters without a RoomView retain their standalone behavior.
 
 Extended the entry/collider tests to assert no enemies exist before safe entry, and added a retreat/reentry regression. All three assemblies compile; these Unity tests have not been executed while the editor is open. Gameplay check: pause in the doorway, retreat, then enter fully; enemies and closed doors should appear together only on the full entry.
+
+## Mixed combat enemy prefabs (November 30, 2026)
+
+CombatRoomEncounter now exposes an Enemy Prefabs list in the Inspector. It filters out missing entries and prefabs without EnemyController, shuffles the valid list per encounter, and cycles through it using successful spawn count so blocked positions do not skip an enemy type. EnemyController subclasses (including RangedEnemyController) retain their own behavior. The room still owns safe full-entry spawning, player-distance/obstacle checks, parenting, target assignment, collision handling, one-time clear events, door locks, and rewards.
+
+CombatRoomPrefab is configured with Ishan's existing meleeSkeleton and RangedEnemy assets. No turret prefab was found in this checkout. A turret prefab with EnemyController or a subclass can be added to the same list when available. A nonempty list takes precedence; an entirely invalid list leaves the room unspawned and open. An empty list retains the old single Enemy Prefab field for compatibility.
+
+This implements the prefab-list option requested by the teammate; no SpawnEncounterAt method is needed. The original EncounterSpawner's scene-start spawning remains disabled to prevent a second, unrelated startup encounter. Its source and the shared GameScene were not edited.
+
+Added four regression tests covering mixed base/ranged types and targets/scales, delayed entry and one-time clearing, invalid entries, all-invalid fail-open behavior, and legacy empty-list fallback. The game and both test assemblies compile successfully. New Unity test execution and gameplay verification remain pending; the project lock prevents a separate editor test run. Gameplay check: enter several combat rooms and confirm both skeletons and drones appear, then defeat every type and check that doors reopen and loot rolls once.
+
+## Boss victory transition wiring (November 30, 2026)
+
+Adding GameStateManager alone left two integration gaps: the runtime-created MetaRunIntegration did not have an explicit shared GameState assignment, and WinScene was absent from the enabled build scene list. GameSceneController now connects MetaRunIntegration to its sibling GameStateManager's state at Start, before normal run setup. With explicit permission for this single exception to TL2_Jordan-only changes, WinScene was added to ProjectSettings/EditorBuildSettings.asset; existing entries were preserved. Teammate scripts were not edited.
+
+Added three regression tests for the shared state/boss win flag, null-state handling, and enabled WinScene registration. All three assemblies compile; Unity test execution and the actual victory transition remain to be verified in play mode. Reload GameScene before a fresh playtest so the new manager component is included, defeat the boss through all phases, and confirm the win scene loads.
+
+Ishan confirmed the final enemy roster is meleeSkeleton, Grunt-Enemies, and RangedEnemy; there is no turret. Added Grunt-Enemies to CombatRoomPrefab's Enemy Prefabs list. With three enemies and three valid prefabs, a fully spawned encounter uses one of each in shuffled order. Obstructed spawn positions can still reduce the actual count. No script changes were needed for this roster update; prefab references were checked, and gameplay verification is pending.

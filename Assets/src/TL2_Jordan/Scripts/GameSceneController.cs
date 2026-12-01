@@ -75,6 +75,7 @@ public class GameSceneController : MonoBehaviour
 
     private void Start()
     {
+        ConfigureRunGameState();
         // Find existing game systems if not assigned.
         if (generator == null)
             generator = GetComponent<DungeonGenerator>();
@@ -163,6 +164,18 @@ public class GameSceneController : MonoBehaviour
             "Generated " + generator.GetAllRooms().Count +
             " rooms."
         );
+    }
+
+    private void ConfigureRunGameState()
+    {
+        GameStateManager manager = GetComponent<GameStateManager>();
+        MetaRunIntegration integration = MetaRunIntegration.Instance;
+        if (integration == null)
+            integration = FindAnyObjectByType<MetaRunIntegration>();
+        // MetaRunIntegration is added at runtime, so the script's Inspector
+        // default reference is not a reliable source of its shared state.
+        if (manager != null && manager.gameState != null && integration != null)
+            integration.gameState = manager.gameState;
     }
 
     private void FixedUpdate()

@@ -4,6 +4,8 @@ using UnityEngine;
 public class CombatRoomEncounter : MonoBehaviour
 {
     [SerializeField] private GameObject enemyPrefab;
+    [Tooltip("Enemy types to rotate through in a shuffled order. Empty uses the legacy Enemy Prefab field.")]
+    [SerializeField] private GameObject[] enemyPrefabs;
     [SerializeField, Range(1, 9)] private int enemyCount = 3;
     [Tooltip("Multiplier for the enemy prefab's original scale. Use (1, 1, 1) to preserve its intended size.")]
     [SerializeField] private Vector3 enemyScale = Vector3.one;
@@ -86,7 +88,17 @@ public class CombatRoomEncounter : MonoBehaviour
 
         pendingPlayer = null;
 
-        if (enemyPrefab == null || enemyPrefab.GetComponent<EnemyController>() == null)
+        var availablePrefabs = new List<GameObject>();
+        if (enemyPrefabs != null && enemyPrefabs.Length > 0)
+        {
+            foreach (GameObject prefab in enemyPrefabs)
+                if (prefab != null && prefab.GetComponent<EnemyController>() != null)
+                    availablePrefabs.Add(prefab);
+        }
+        else if (enemyPrefab != null && enemyPrefab.GetComponent<EnemyController>() != null)
+            availablePrefabs.Add(enemyPrefab);
+
+        if (availablePrefabs.Count == 0)
         {
             Debug.LogWarning("Combat room needs a prefab with an EnemyController.", this);
             return;
@@ -103,6 +115,16 @@ public class CombatRoomEncounter : MonoBehaviour
                 pendingPlayer = player;
                 return;
             }
+        }
+
+        // Use each configured type before repeating, so mixed encounters do not
+        // randomly become all melee. Blocked positions do not consume a type.
+        for (int i = availablePrefabs.Count - 1; i > 0; i--)
+        {
+            int other = Random.Range(0, i + 1);
+            GameObject temporary = availablePrefabs[i];
+            availablePrefabs[i] = availablePrefabs[other];
+            availablePrefabs[other] = temporary;
         }
 
         // Stay on the clear central arena, away from walls and decorative pillars.
@@ -136,7 +158,8 @@ public class CombatRoomEncounter : MonoBehaviour
                 Physics2D.OverlapCircle(position, spawnClearance) != null)
                 continue;
 
-            GameObject enemy = Instantiate(enemyPrefab, position, Quaternion.identity, transform);
+            GameObject prefab = availablePrefabs[spawned % availablePrefabs.Count];
+            GameObject enemy = Instantiate(prefab, position, Quaternion.identity, transform);
             enemy.name = "RoomEnemy_" + (spawned + 1);
             enemy.transform.localScale = Vector3.Scale(enemy.transform.localScale, enemyScale);
             ConfigureEnemyFootprint(enemy);

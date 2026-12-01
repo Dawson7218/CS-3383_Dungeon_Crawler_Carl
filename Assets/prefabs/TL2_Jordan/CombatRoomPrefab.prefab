@@ -7022,6 +7022,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MainGameAssembly::CombatRoomEncounter
   enemyPrefab: {fileID: 580604464917806437, guid: 942ec1ac1d9fa45d49b4cfb629b4d5c9, type: 3}
+  enemyPrefabs:
+  - {fileID: 580604464917806437, guid: 942ec1ac1d9fa45d49b4cfb629b4d5c9, type: 3}
+  - {fileID: 1962273617786025748, guid: 75e58a142ecec4bde9c1e2f0f4b95875, type: 3}
+  - {fileID: 4527632635242405741, guid: e030c91297f7246aea77302ee014a62f, type: 3}
   enemyCount: 3
   enemyScale: {x: 1, y: 1, z: 1}
   minimumPlayerDistance: 3
