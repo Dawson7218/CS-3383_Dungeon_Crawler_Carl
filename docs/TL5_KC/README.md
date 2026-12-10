@@ -3,7 +3,7 @@
 A team-built Unity dungeon crawler featuring exploration,
 combat, and a three-phase final boss encounter.
 
-🎮 [Dungeon Crawler Carl] (https://play.unity.com/api/v1/games/game/dc0d04e0-596f-419a-89c9-d5a3d4a3baa5/build/latest/frame) 
+🎮 [Dungeon Crawler Carl](https://play.unity.com/api/v1/games/game/dc0d04e0-596f-419a-89c9-d5a3d4a3baa5/build/latest/frame)
 
 ### My Contribution — TL5: Final Boss Encounter
 
