@@ -1,3 +1,19 @@
+## Play Dungeon Crawler Carl
+
+A team-built Unity dungeon crawler featuring exploration,
+combat, and a three-phase final boss encounter.
+
+🎮 [Dungeon Crawler Carl] (https://play.unity.com/api/v1/games/game/dc0d04e0-596f-419a-89c9-d5a3d4a3baa5/build/latest/frame) 
+
+### My Contribution — TL5: Final Boss Encounter
+
+I developed the final boss encounter, including:
+
+- Boss activation when the player enters the red room.
+- Three phases: ranged barrage, minion summoning, and enrage.
+- Boss projectiles, phase-specific visuals, and attack audio.
+- Boss health, defeat handling, and encounter cleanup.
+
 # TL5 — Final Boss Encounter
 
 **Owner:** KC — TL5  
